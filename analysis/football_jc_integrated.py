@@ -17,7 +17,9 @@ import football_jc_euro_asian as euro
 import football_jc_probability as core
 from sports_dynamic_inputs import read_history
 
-VERSION = "football-jc-integrated-v6"
+VERSION = "football-jc-integrated-v7"
+# Fitted to 121 verified pre-kickoff total-goal forecasts before 2026-11-25.
+TTG_POWER = 0.8569660765081001
 CONTEXT_WEIGHT = .65
 HISTORICAL_STRENGTH_WEIGHT = .20
 
@@ -57,6 +59,26 @@ def deep_adjustments(evidence, game):
             "opponent_tier_attack": tier_effect,
         }
     return adjustments
+
+
+def calibrate_total_goals(row):
+    market = row["markets"]["ttg"]
+    raw = market.get("probabilities")
+    if not raw:
+        return
+    weights = [max(raw[label], 1e-7) ** TTG_POWER for label in core.TTG]
+    total = sum(weights)
+    probs = [w / total for w in weights]
+    calibrated = core.market_result(core.TTG, probs, market.get("jc_odds"))
+    rank = sorted(range(len(probs)), key=probs.__getitem__, reverse=True)
+    chosen = rank[:2] if probs[rank[1]] >= .10 else rank[:1]
+    calibrated["goal_selection"] = {
+        "goals": [core.TTG[i] for i in chosen],
+        "individual_probabilities": [round(probs[i], 6) for i in chosen],
+        "combined_probability": round(sum(probs[i] for i in chosen), 6),
+        "selection_rule": "TOP_TWO_IF_SECOND_AT_LEAST_10_PERCENT",
+    }
+    row["markets"]["ttg"] = {**market, **calibrated, "calibration_power": TTG_POWER}
 
 
 def fuse(snapshot, raw_dir, market_history=(), model_at=None):
@@ -125,6 +147,8 @@ def fuse(snapshot, raw_dir, market_history=(), model_at=None):
                                        "low_score_correlation": 0.0},
                   historical_source_quality=strength_quality)
     for row in output["games"]:
+        if row["status"] == "RESEARCH_READY":
+            calibrate_total_goals(row)
         row.pop("top_score", None)
     return output, baseline, conversions
 

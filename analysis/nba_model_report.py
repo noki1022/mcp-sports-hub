@@ -6,6 +6,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from nba_injury_probability import adjust as adjust_injury_probability
 
+import nba_review_moneyline as moneyline
+
 def render(joined, gate, out_json, out_html, injury_context=None, impact_catalog=None):
     injuries={str(x.get("game_id")):x for x in (injury_context or {}).get("games",[])}
     games = {str(g.get("game_id")): g for g in joined.get("nba_cba_games", [])}
@@ -13,6 +15,8 @@ def render(joined, gate, out_json, out_html, injury_context=None, impact_catalog
     gate_rows = {}
     for row in gate.get("predictions", []):
         gate_rows.setdefault(str(row.get("game_id")), []).append(row)
+    cutoff = moneyline.stamp(joined.get("captured_at_utc"))
+    teams, skipped_days = moneyline.history(Path(__file__).resolve().parents[1], cutoff)
     rows = []
     sections = []
     for gid, game in games.items():
@@ -20,6 +24,9 @@ def render(joined, gate, out_json, out_html, injury_context=None, impact_catalog
         injury_row = injuries.get(gid)
         p = adjust_injury_probability(p, injury_row, (injury_context or {}).get("source"),
                                       game.get("start_time_beijing"), impact_catalog)
+        tip = moneyline.stamp(game.get("start_time_beijing"))
+        if game.get("league") == "NBA" and cutoff and tip and cutoff < tip:
+            p = moneyline.correct(p, game, teams)
         # The original independent model remains the baseline; all five markets
         # downstream consume these adjusted central estimates, not stale ones.
         quality = p.get("data_quality", {})
@@ -39,6 +46,7 @@ def render(joined, gate, out_json, out_html, injury_context=None, impact_catalog
             "margin_sigma": p.get("margin_sigma"),
             "total_sigma": p.get("total_sigma"),
             "model_version": p.get("model_version"),
+            "review_moneyline": p.get("review_moneyline"),
             "margin_mean_home_minus_away": p.get("margin_mean_home_minus_away"),
             "total_mean": p.get("total_mean"),
             "prediction_intervals": intervals,
@@ -93,6 +101,7 @@ def render(joined, gate, out_json, out_html, injury_context=None, impact_catalog
         )
     report = {"target_display_date": joined.get("requested_display_date"),
               "generated_at_utc": gate.get("generated_at_utc") or datetime.now(timezone.utc).isoformat(),
+              "review_moneyline_skipped_archives": skipped_days,
               "games": rows, "decision": "NO_BET"}
     Path(out_json).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     doc = ("<!doctype html><html lang='zh'><meta charset='utf-8'>"

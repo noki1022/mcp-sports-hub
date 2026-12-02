@@ -64,3 +64,18 @@ class IntegratedFootballTest(unittest.TestCase):
         self.assertLess(after["goal_expectation"]["home"], before["goal_expectation"]["home"])
         self.assertEqual(after["status"], "RESEARCH_READY")
         self.assertIsNone(after["fundamental_fusion"]["historical_strength_expectation"])
+
+    def test_final_total_goal_calibration_reaches_locked_and_push_payload(self):
+        data = snapshot()
+        data["games"][0]["source_url"] = "https://zq.titan007.com/analysis/3000123cn.htm"
+        with TemporaryDirectory() as directory:
+            forecast, baseline, _ = integrated.fuse(data, Path(directory), model_at=NOW + timedelta(seconds=10))
+        raw = baseline["games"][0]["markets"]["ttg"]
+        market = forecast["games"][0]["markets"]["ttg"]
+        self.assertLess(max(market["probabilities"].values()), max(raw["probabilities"].values()))
+        self.assertEqual(raw["goal_selection"]["goals"], market["goal_selection"]["goals"])
+        selected = market["goal_selection"]
+        self.assertAlmostEqual(selected["combined_probability"], sum(selected["individual_probabilities"]), places=5)
+        candidate = make_candidate("football", data, forecast, "123", "2100")
+        self.assertEqual(candidate["records"][0]["markets"]["ttg"], market)
+        self.assertIn("21:00", prepare(forecast, "daytime", daytime_slot="2100")["title"])

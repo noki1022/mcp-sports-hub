@@ -102,6 +102,9 @@ def make(joined,model,jc,top10,consensus=None,history=None):
         p=preds.get(gid,{})
         margin=n(p.get("margin_mean_home_minus_away")) if p.get("model_status") in ("OK","PARTIAL") else None
         total=n(p.get("total_mean")) if p.get("model_status") in ("OK","PARTIAL") else None
+        win_margin = margin
+        if margin is not None and p.get("review_moneyline"):
+            win_margin = p["review_moneyline"]["moneyline_margin"]
         # JC sale-number verification governs only the displayed number.
         # Market eligibility is anchored to exact 007 match ID and a pre-tip XML capture.
         jc_valid=bool(capture and tip and capture<tip and gid in prices)
@@ -122,7 +125,7 @@ def make(joined,model,jc,top10,consensus=None,history=None):
             if first is None or second is None or not (1<first<30 and 1<second<30):
                 return selection(market,None,line,status="JC_INVALID_PRICE_PAIR",source="007_JINGCAI")
             if key=="win_lose":
-                ans=selection(market,margin,None,observed_at=observed_at,source="007_JINGCAI")
+                ans=selection(market,win_margin,None,observed_at=observed_at,source="007_JINGCAI")
             else:
                 if line is None:
                     return selection(market,None,None,status="INVALID_JC_LINE",source="007_JINGCAI")
@@ -201,6 +204,9 @@ def make(joined,model,jc,top10,consensus=None,history=None):
                     prob_market,selected[market]["direction"],p,prob_line)
                 selected[market]["probability_status"]="MODEL_NORMAL_UNCALIBRATED_CROWN_ID3"
 
+        if p.get("review_moneyline"):
+            selected["JINGCAI_WIN"]["review_moneyline"] = p["review_moneyline"]
+
         # Multi-company consensus is an additional independent reference.
         # It never replaces the actual Jingcai or Crown ID3 quote and does not
         # alter the production model probability before chronological OOS proof.
@@ -215,7 +221,7 @@ def make(joined,model,jc,top10,consensus=None,history=None):
         for market in MARKETS:
             selected[market]["market_consensus"]=selection_context(
                 market, direct_lines.get(market), selected[market].get("direction"),
-                margin, total, n(p.get("margin_sigma")), n(p.get("total_sigma")),
+                win_margin if market == "JINGCAI_WIN" else margin, total, n(p.get("margin_sigma")), n(p.get("total_sigma")),
                 consensus_market)
 
         dynamic=nba_paths(consensus or {},history or [],consensus_rows.get(gid,{}) or {"game_id":gid},p)
@@ -312,6 +318,16 @@ def self_test():
     m=out["games"][0]["markets"]
     assert out["ready_counts"]=={k:1 for k in MARKETS}
     assert m["JINGCAI_WIN"]["direction"]=="AWAY_WIN"
+    from nba_review_moneyline import correct
+    base = model["games"][0]
+    revised = correct({"moneyline_home_probability": .42, "margin_sigma": 12},
+                      joined["nba_cba_games"][0], {"独行侠": [20] * 8, "火箭": [-20] * 8})
+    updated = {**base, "model_probability": {"home": revised["moneyline_home_probability"]},
+               "review_moneyline": revised["review_moneyline"]}
+    after = make(joined, {"games": [updated]}, jc, top, consensus)["games"][0]["markets"]
+    assert after["JINGCAI_WIN"]["direction"] == "HOME_WIN"
+    assert after["JINGCAI_WIN"]["model_direction_probability"] == revised["moneyline_home_probability"]
+    assert all(after[k] == m[k] for k in MARKETS if k != "JINGCAI_WIN")
     assert m["JINGCAI_HANDICAP"]["direction"]=="HOME_COVER"
     assert m["JINGCAI_HANDICAP"]["signed_home_handicap"]==7.5
     assert m["JINGCAI_TOTAL"]["direction"]=="OVER"
