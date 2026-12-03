@@ -70,6 +70,10 @@ def frozen_source(root,day):
             raise ValueError("2100_COHORT_NOT_EQUAL_TO_NOON_OFFICIAL_GAMES")
     if not point_in_time_valid(frozen,games):
         raise ValueError("2100_FROZEN_BOARD_HAS_POSTTIP_INFORMATION")
+    slot = datetime.fromisoformat(day + "T21:00:00").replace(tzinfo=BJ) - timedelta(days=1)
+    board = datetime.fromisoformat(frozen["board_capture_utc"].replace("Z", "+00:00"))
+    if not slot <= board <= slot + timedelta(minutes=10):
+        return None
     return file
 
 def reviewed(root,day):
@@ -195,6 +199,9 @@ def self_test():
         assert frozen_source(root,target) is None,"23:00_MUST_NOT_REPLACE_MISSING_21:00"
         early.write_text(json.dumps(fixture))
         assert frozen_source(root,target)==early,"WRONG_SCORING_SLOT"
+        early.write_text(json.dumps({**fixture, "board_capture_utc": "2026-11-06T20:00:29+08:00"}))
+        assert frozen_source(root,target) is None, "EARLY_BOARD_ACCEPTED_AS_2100"
+        early.write_text(json.dumps(fixture))
         noon=root/"reports"/"noon-cohorts"/target/"1200.json"
         noon.parent.mkdir(parents=True)
         noon.write_text(json.dumps({"official_games":{"event1":{},"event2":{}}}))
