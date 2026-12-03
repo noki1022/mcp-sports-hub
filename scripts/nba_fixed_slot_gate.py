@@ -268,6 +268,17 @@ def main() -> None:
         append_env("REPORT_SLOT", slot)
     else:
         slot = os.environ["REPORT_SLOT"]
+    if slot in FIXED_SLOTS:
+        day = date.fromisoformat(target) - timedelta(days=1)
+        start = datetime.combine(day, datetime.min.time(), BEIJING).replace(hour=int(slot[:2]))
+        now = datetime.now(BEIJING)
+        if not start <= now < start + timedelta(hours=1):
+            if args.phase == "preflight":
+                with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                    output.write("skip=true\nsent=false\n")
+                print("NBA_OUTSIDE_ORIGINAL_BUSINESS_HOUR", start, now)
+                return
+            raise RuntimeError("NBA_OUTSIDE_ORIGINAL_BUSINESS_HOUR")
     if args.phase == "claim":
         return claim_fixed_send(slot, target)
     # Overnight analysis only: fail closed if the workflow wakes up too late

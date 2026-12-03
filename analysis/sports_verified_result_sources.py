@@ -144,10 +144,19 @@ def verify_football_events(raw, result):
     if re.search(r'加时赛|点球大战|点球决胜|互射点球|十二碼決勝|penalty shootout',
                  ' '.join(feed.visible), re.I):
         raise ValueError('007_EVENT_EXTRA_TIME_OR_SHOOTOUT')
+    summaries = re.findall(r'\bvar\s+eventDetailData\s*=\s*"([^"\r\n]*)"\s*;', html)
+    stages = []
+    if len(summaries) == 1:
+        stages = re.findall(r'比赛结束！90分钟\[(\d+)-(\d+)\],120分钟\[(\d+)-(\d+)\]\^', summaries[0])
+    extra_counts = [0, 0]
     counts = [0, 0]
     for row in feed.rows:
         goals = sum(len(cell['goals']) for cell in row)
         if not goals:
+            continue
+        if (len(stages) == 1 and goals == 1 and len(row) == 3 and not row[1]['goals']
+                and re.fullmatch(r"(?:9[1-9]|1[01]\d|120)(?:\+\d{1,2})?['’]", row[1]['text'].strip())):
+            extra_counts[0 if row[0]['goals'] else 1] += 1
             continue
         if (goals != 1 or len(row) != 3 or row[1]['goals']
                 or not re.fullmatch(r"(?:[1-9]|[1-8]\d|90)(?:\+\d{1,2})?['’]",
@@ -155,7 +164,10 @@ def verify_football_events(raw, result):
             raise ValueError('007_EVENT_NON_REGULATION_OR_UNREADABLE_GOAL')
         counts[0 if row[0]['goals'] else 1] += 1
     # Missing events and a true 0:0 are indistinguishable in this list.
-    if counts == [0, 0] or counts != [result['home_goals'], result['away_goals']]:
+    if stages and (len(stages) != 1 or list(map(int, stages[0])) !=
+                   counts + [a + b for a, b in zip(counts, extra_counts)]):
+        raise ValueError('007_EVENT_PERIOD_SCORE_MISMATCH')
+    if (counts == [0, 0] and not stages) or counts != [result['home_goals'], result['away_goals']]:
         raise ValueError('007_EVENT_GOALS_DO_NOT_CONFIRM_SCORE')
     return {'source_url': football_event_url(result['match_id']),
             'source_sha256': hashlib.sha256(raw).hexdigest()}
