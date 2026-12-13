@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "analysis"))
 from sport_match_final_review_html import render, result_score
 from football_jc_final_2130 import BJ
 from sports_postgame_slot import validate
-from football_jc_slot_push import payload_size
+from football_jc_slot_push import payload_size, football_transport
 from pushplus_mobile import MAX_BYTES, save_status, send, PushPlusSendError
 
 
@@ -58,13 +58,15 @@ def main():
     payload = prepare(args.archive, args.day, args.repo, token)
     args.preview.write_text(payload["html"], encoding="utf-8")
     if args.receipt:
-        now = datetime.now(BJ)
-        validate("football-review", os.environ["GITHUB_EVENT_NAME"],
-                 os.getenv("CLOUDFLARE_SLOT_UTC", ""), now,
-                 os.environ["GITHUB_REF"], os.getenv("POSTGAME_CRON", ""))
-        if args.day != now.date() - timedelta(days=1):
-            raise ValueError("FOOTBALL_REVIEW_IS_NOT_FOR_YESTERDAY")
-        try:response = send(payload, token)
+        def check_window():
+            now = datetime.now(BJ)
+            validate("football-review", os.environ["GITHUB_EVENT_NAME"],
+                     os.getenv("CLOUDFLARE_SLOT_UTC", ""), now,
+                     os.environ["GITHUB_REF"], os.getenv("POSTGAME_CRON", ""))
+            if args.day != now.date() - timedelta(days=1):
+                raise ValueError("FOOTBALL_REVIEW_IS_NOT_FOR_YESTERDAY")
+        check_window()
+        try:response = send(payload, token, transport=football_transport(check_window))
         except PushPlusSendError as exc:
             failed=args.receipt.with_name(args.receipt.name.replace(".accepted.json",".failed.json"))
             save_status(failed,{**exc.details,"review_day_beijing":args.day.isoformat(),

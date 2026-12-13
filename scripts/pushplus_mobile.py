@@ -176,7 +176,7 @@ def parse_response(status,raw,redactions=()):
             "accepted_at_utc":datetime.now(timezone.utc).isoformat(),
             "message_id":str(obj.get("data",""))[:100] if obj.get("data") is not None else None}
 
-def send(payload,token):
+def send(payload,token,*,transport=None):
     if not token:raise RuntimeError("PUSHPLUS_TOKEN_NOT_CONFIGURED")
     data=json.dumps({"token":token,"title":payload["title"],
                      "content":payload["html"],"template":TEMPLATE,
@@ -191,7 +191,7 @@ def send(payload,token):
         "Content-Type":"application/json; charset=utf-8","Accept":"application/json"
     },method="POST")
     try:
-        with urllib.request.urlopen(req,timeout=18) as res:
+        with (transport or urllib.request.urlopen)(req,timeout=18) as res:
             raw=res.read(8192)
             return {**metadata,**parse_response(res.status,raw,(token,))}
     except PushPlusSendError as exc:

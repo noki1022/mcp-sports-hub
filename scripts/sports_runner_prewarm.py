@@ -189,6 +189,12 @@ def gate(route, env, get=request_json, clock=lambda: datetime.now(UTC), waiter=w
             env.get("PREWARM_CRON", ""), now, env.get("PREWARM_DAY", ""), env.get("PREWARM_TARGET_DATE", ""))
         if target is None:
             return {"skip": False, "state": "UNCHANGED_MANUAL_ROUTE"}
+    # A delayed native cron may even point to a later hour on today's
+    # calendar. Never collect that slot's evidence before its real window.
+    if route == "football" and event == "schedule" and not prepared:
+        if not 0 <= (now - target).total_seconds() <= MAX_START_LAG:
+            return {"skip": True, "state": "FOOTBALL_NATIVE_OUTSIDE_WINDOW_NO_CAPTURE",
+                    "cron": env.get("PREWARM_CRON"), "observed_at_utc": now.isoformat()}
     run_ids = owners(route, target, env, get)
     own = int(env["GITHUB_RUN_ID"])
     if run_ids and (not prepared or run_ids[0] != own):

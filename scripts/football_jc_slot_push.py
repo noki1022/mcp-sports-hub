@@ -8,12 +8,64 @@ Uses the same compact HTML sender interface as NBA, not its data/model.
 from __future__ import annotations
 import argparse,hashlib,json,os,sys
 from pathlib import Path
+from contextlib import contextmanager
+from datetime import datetime
+import http.client
+import ssl
+from football_jc_capture_slot import BEIJING, validate_send_window
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"analysis"))
 import football_forecast_contract as contract
 import football_jc_final_2130 as final
 import football_jc_report as report
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from pushplus_mobile import send, MAX_BYTES, PushPlusSendError, save_status
+
+def football_transport(check_window):
+    """Retry only a failed connection. Never repeat an HTTP request."""
+    @contextmanager
+    def open_once(req, timeout):
+        for attempt in (1, 2):
+            conn = http.client.HTTPSConnection(req.host, timeout=8)
+            try:
+                conn.connect()
+            except OSError as exc:
+                conn.close()
+                if attempt == 1 and not isinstance(exc, ssl.SSLCertVerificationError):
+                    continue
+                raise PushPlusSendError("FOOTBALL_CONNECT_FAILED_BEFORE_POST", {
+                    "state": "NOT_SENT", "phase": "connect", "attempts": attempt,
+                    "failure_type": type(exc).__name__}) from None
+            break
+        try:
+            try:
+                check_window()
+            except ValueError:
+                raise PushPlusSendError("FOOTBALL_WINDOW_CLOSED_BEFORE_POST", {
+                    "state": "NOT_SENT", "phase": "window"}) from None
+            conn.sock.settimeout(timeout)
+            phase = "post"
+            try:
+                conn.request("POST", req.selector, body=req.data, headers=dict(req.header_items()))
+                phase = "response"
+                with conn.getresponse() as res:
+                    yield res
+            except PushPlusSendError:
+                raise
+            except (OSError, http.client.HTTPException, RuntimeError) as exc:
+                raise PushPlusSendError("FOOTBALL_POST_OUTCOME_UNKNOWN", {
+                    "state": "SEND_OUTCOME_UNKNOWN", "phase": phase,
+                    "failure_type": type(exc).__name__, "connection_attempts": attempt}) from None
+        finally:
+            conn.close()
+    return open_once
+
+
+def check_daytime(slot, sale_day, now=None):
+    now = now or datetime.now(BEIJING)
+    if now.astimezone(BEIJING).strftime("%Y%m%d") != sale_day:
+        raise ValueError("FOOTBALL_WRONG_SALE_DAY")
+    validate_send_window(slot, now)
+
 
 def prepare(forecast,mode,lock=None,comparison=None,daytime_slot=None,movement=None):
     if not contract.compatible(forecast):
@@ -100,9 +152,14 @@ def cli():
             "payload_sha256":hashlib.sha256(payload["html"].encode()).hexdigest()}
     if a.send:
         if not token:raise ValueError("FOOTBALL_PUSHPLUS_TOKEN_MISSING")
-        try:response=send(payload,token)
+        transport = None
+        if a.mode == "daytime":
+            day = os.environ.get("FOOTBALL_SALE_DAY", "")
+            status.update(sale_day=day, daytime_slot=a.daytime_slot)
+            transport = football_transport(lambda: check_daytime(a.daytime_slot, day))
+        try:response=send(payload,token,transport=transport)
         except PushPlusSendError as exc:
-            status.update(status="SEND_FAILED",api_response=exc.details)
+            status.update(status=exc.details.get("state", "SEND_FAILED"),api_response=exc.details)
             save_status(a.status_out,status)
             raise
         status.update(status="API_ACCEPTED_NOT_DEVICE_CONFIRMED",api_response=response)

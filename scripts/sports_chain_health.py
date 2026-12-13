@@ -283,11 +283,30 @@ def audit(runs, releases, archive_branch, now, horizon_hours=24, grace_minutes=1
         receipt = (f"football-push-{day}-{slot_code}.accepted.json" in names
                    if slot["workflow"] == FOOTBALL else accepted_run_id is not None)
         football_receipt=(football_receipts or {}).get((day,slot_code)) if slot["workflow"]==FOOTBALL else None
-        if football_receipt and not (football_receipt.get("status")=="API_ACCEPTED_NOT_DEVICE_CONFIRMED"
-                and (football_receipt.get("api_response") or {}).get("api_code")==200):
-            problems.append({"severity":"critical","code":"FOOTBALL_ACCEPTANCE_RECEIPT_INVALID",
-                "workflow":slot["workflow"],"slot":slot["slot_beijing"]})
-            receipt=False
+        if slot["workflow"] == FOOTBALL and football_receipts is not None:
+            # In receipt-audit mode a green job or an asset name is insufficient.
+            api = football_receipt.get("api_response") if isinstance(football_receipt, dict) else None
+            valid = (isinstance(api, dict) and api.get("api_code") == 200
+                     and football_receipt.get("status") == "API_ACCEPTED_NOT_DEVICE_CONFIRMED"
+                     and football_receipt.get("daytime_slot", slot_code) == slot_code
+                     and football_receipt.get("sale_day", day) == day)
+            if valid:
+                try:
+                    when(api["accepted_at_utc"])
+                except (TypeError, AttributeError, KeyError, ValueError):
+                    valid = False
+            if not receipt or not valid:
+                claimed = f"football-push-{day}-{slot_code}.claim.json" in names
+                code = ("FOOTBALL_ACCEPTANCE_RECEIPT_INVALID" if receipt else
+                        "FOOTBALL_CLAIM_WITHOUT_ACCEPTANCE" if claimed else
+                        "FOOTBALL_ACCEPTANCE_MISSING")
+                problems.append({"severity":"critical","code":code,
+                    "workflow":slot["workflow"],"slot":slot["slot_beijing"]})
+                receipt = False
+                football_receipt = None
+            elif api.get("execution_id"):
+                accepted_run_id = next((r["id"] for r, _ in attempts
+                                        if str(r["id"]) == str(api["execution_id"])), None)
         quality=(nba_quality or {}).get(((local.date()+timedelta(days=1)).isoformat(),slot_code)) if slot["workflow"]==NBA_DAY else None
         delivery_delay=None
         accepted_at=((nba_receipt or {}).get("accepted_at_utc") if slot["workflow"]==NBA_DAY else
@@ -458,8 +477,9 @@ def main():
             if forecast.is_file():
                 from nba_delivery_contract import content_quality
                 nba_quality[day,clock]=content_quality(json.loads(forecast.read_text(encoding="utf-8")))
-    football_receipts={}
+    football_receipts=None
     if args.football_receipts_dir:
+        football_receipts={}
         for filename in sorted(args.football_receipts_dir.glob("*.json")):
             match=re.fullmatch(r"football-push-(\d{8})-((?:1[2-9]|2[0-3])00)\.accepted\.json",filename.name)
             if not match:raise ValueError("UNEXPECTED_FOOTBALL_RECEIPT_FILENAME")
@@ -481,4 +501,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
