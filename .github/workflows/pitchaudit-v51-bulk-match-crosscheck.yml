@@ -1,0 +1,92 @@
+name: PitchAudit V51 bulk match crosscheck
+on:
+  push:
+    branches: [pitchaudit/api-football-smoke-20261214]
+    paths: ['.github/workflows/pitchaudit-v51-bulk-match-crosscheck.yml']
+permissions:
+  contents: read
+jobs:
+  collect:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download published bulk snapshot and retain scoped rows
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          mkdir scoped
+          python3 - <<'PY'
+          import csv,gzip,urllib.request,hashlib,json,pathlib,concurrent.futures,datetime
+          base='https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/'
+          names=['games','clubs','players','appearances','game_lineups','game_events','transfers']
+          def get(n):
+              p=pathlib.Path(n+'.csv.gz')
+              with urllib.request.urlopen(base+p.name,timeout=100) as r, p.open('wb') as f:
+                  size=0
+                  while b:=r.read(1048576):
+                      size+=len(b)
+                      if size>150000000:raise ValueError('size')
+                      f.write(b)
+              return n
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
+              list(ex.map(get,names))
+          manifest={}
+          games=set()
+          def filter_csv(n,select):
+              p=pathlib.Path(n+'.csv.gz'); count=0
+              with gzip.open(p,'rt',encoding='utf-8-sig',newline='') as a,gzip.open('scoped/'+p.name,'wt',encoding='utf-8',newline='') as b:
+                  r=csv.DictReader(a);w=csv.DictWriter(b,fieldnames=r.fieldnames);w.writeheader()
+                  for row in r:
+                      if select(row):
+                          w.writerow(row);count+=1
+              manifest[n]={'url':base+p.name,'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'rows':count,'fields':r.fieldnames}
+              print(n,count,flush=True)
+          def is_game(r):
+              yes=r['competition_id'] in {'GB1','ES1','IT1','L1','FR1'} and r.get('season','') in {'2023','2024','2025','2026'} and r.get('date','')[:10]<='2026-12-14' and r.get('home_club_goals','')!='' and r.get('away_club_goals','')!=''
+              if yes:games.add(r['game_id'])
+              return yes
+          filter_csv('games',is_game)
+          assert len(games)>4000
+          for n in ['appearances','game_lineups','game_events']:filter_csv(n,lambda r:r['game_id'] in games)
+          for n in ['players','clubs']:filter_csv(n,lambda r:True)
+          filter_csv('transfers',lambda r:'2023-07-01'<=r.get('transfer_date','')[:10]<='2026-12-14')
+          pathlib.Path('scoped/manifest.json').write_text(json.dumps(manifest,indent=2))
+          PY
+          cat > recipient.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIENzCCAp+gAwIBAgIUJZWVU4BoG1c5VxrjqxCex4LA5YYwDQYJKoZIhvcNAQEL
+          BQAwKzEpMCcGA1UEAwwgUGl0Y2hBdWRpdCBWNDggcmVzZWFyY2ggdHJhbnNmZXIw
+          HhcNMjYxMjE0MTIxMTA2WhcNMjYxMjE3MTIxMTA2WjArMSkwJwYDVQQDDCBQaXRj
+          aEF1ZGl0IFY0OCByZXNlYXJjaCB0cmFuc2ZlcjCCAaIwDQYJKoZIhvcNAQEBBQAD
+          ggGPADCCAYoCggGBANfEoe5MmDBjZwJ7xeSlhnzAw38e2+eYQCEk0cAtrhJID46e
+          8oBSYTqLJQQv1U1MHj8aGCJXBAGiHnipVr0T1BjMGlFtCRE04wAKxRwT+L08n4gi
+          p+HirvpqYK4f48VfK1EVG6uJ0VKDOBbSNNF51flbhLB9y4wkxeS2RkTU1P/HHIYa
+          Cipwt309ufE5+6PY6E4FLN2A5zVMHvVuQyz42Z4rXf9GLrfQ0+roORINXlK3qy8Y
+          qKuUlIBZVP3vj1YoJAOG6L6ai3fq94Lk4Pg+GwrVlZ/hSU3Q9JHmUTCFNUvI/aI+
+          BjeE7rGfMmFq/LqEbFsqyHdB9BGCHrT1YhOKQRfdEQLEqeBvtXnp2ng+9IOGmFLT
+          b1KNtQx2wv2i6rtqat8oUL/1T40+BaSseh/RYr1Hb7Fy1wLMKQsG7pmYL6ou2zng
+          LiGomBk2ddFI+LZSbOcc7Hode9zxxkPkO9M3Oqcrg3iGsPwvNY9EsEotXtOBFhSV
+          TefQD+wJEuKpBV3GzwIDAQABo1MwUTAdBgNVHQ4EFgQU0x1nY4znEn+w8gGrxY1R
+          iUxusGAwHwYDVR0jBBgwFoAU0x1nY4znEn+w8gGrxY1RiUxusGAwDwYDVR0TAQH/
+          BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAYEATzCDP8LzaeHIfMLGng8v2ht9puKo
+          dm1+ReqcKuX9lHtDU/XqGRGS+kNpzgnvC2aT6h1xNKtHKSU7Jgs97GQPwrjHZGCh
+          FIQJNPOaVTaRCKRUKJ5gFul299MuRGCmVEvj1X0330ln84+FyHycQPoBhr3naE1T
+          0YU7fdFjC1MTPxE0drof+0Tjq9u7niw8CfXNtQE5i15qS215Cg/za9IiuLtLCTIF
+          zydxTIsTcu2uTbIe+gn4hQE+J17dnQEvzEBOmKT51vdHqf7y7xsHoFtxAEd+7YOz
+          g/88L2HiuLHwhEdknrW/F6sS6pMKDjOXFv7fe1Nu4NUSXpFMBCCnT3kr7FOyAHQF
+          iwTiXbQ12L2CA8q8pTMyxpHvoa63O6Yt7OTrCdy1XYX94NbVrL4GBJqLRl4scSYf
+          2elmE0Rd5yCuHsnbjwSFAhOMIzhFxMDYJ9peI5soZ6nPkT2EZDMOcg4GGrV0t8c6
+          8k94Y9Zo1b1axPV1N2qDQV+Aymgito5qDSsb
+          -----END CERTIFICATE-----
+          CERT
+          tar -C scoped -czf scoped.tar.gz .
+          openssl cms -encrypt -binary -aes-256-gcm -in scoped.tar.gz -outform DER -out v51.cms recipient.pem
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pitchaudit-v51-bulk-encrypted
+          path: ${{ runner.temp }}/v51.cms
+          retention-days: 1
+          if-no-files-found: error
