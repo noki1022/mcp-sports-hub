@@ -1,0 +1,82 @@
+name: PitchAudit V48 open data research
+on:
+  push:
+    branches: [pitchaudit/api-football-smoke-20261214]
+    paths: ['.github/workflows/pitchaudit-v48-openfootballbase.yml']
+permissions:
+  contents: read
+jobs:
+  collect:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Fetch release, export profile and career records
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          mkdir ofb
+          curl -fLsS --retry 1 --max-time 100 --max-filesize 250000000 'https://github.com/florentfougeres/OpenFootballBase-Data/releases/latest/download/openfootballbase-data.tar.gz' -o ofb.tar.gz
+          python3 -m pip install --quiet pyarrow
+          python3 - <<'PY'
+          import tarfile, pathlib, hashlib, gzip, json, io
+          import pyarrow.parquet as pq
+          d=pathlib.Path('ofb')
+          manifest={'archive_sha256':hashlib.sha256(pathlib.Path('ofb.tar.gz').read_bytes()).hexdigest(),'source':'https://github.com/florentfougeres/OpenFootballBase-Data/releases','files':[]}
+          with tarfile.open('ofb.tar.gz','r:gz') as t:
+              for m in t:
+                  if not m.isfile(): continue
+                  p=pathlib.PurePosixPath(m.name)
+                  if p.name in ('manifest.json','SCHEMA.md','SCHEMA.fr.md'):
+                      (d/('upstream-'+p.name)).write_bytes(t.extractfile(m).read());continue
+                  if p.suffix!='.parquet' or not any(x in ('player_profile','birth','career','national','national_team_squad') for x in p.parts[:-1]): continue
+                  b=t.extractfile(m).read()
+                  table=pq.read_table(io.BytesIO(b))
+                  fn=p.name+'.jsonl.gz'
+                  with gzip.open(d/fn,'wt',encoding='utf-8') as f:
+                      for batch in table.to_batches(max_chunksize=10000):
+                          for row in batch.to_pylist():
+                              f.write(json.dumps(row,ensure_ascii=False,default=str)+'\n')
+                  manifest['files'].append({'name':fn,'upstream_path':m.name,'upstream_sha256':hashlib.sha256(b).hexdigest(),'rows':table.num_rows,'fields':table.column_names})
+                  print(p.name,table.num_rows,table.column_names)
+          assert any('player_profile' in x['name'] for x in manifest['files'])
+          (d/'extraction-manifest.json').write_text(json.dumps(manifest,indent=2))
+          PY
+          cat > recipient.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIENzCCAp+gAwIBAgIUJZWVU4BoG1c5VxrjqxCex4LA5YYwDQYJKoZIhvcNAQEL
+          BQAwKzEpMCcGA1UEAwwgUGl0Y2hBdWRpdCBWNDggcmVzZWFyY2ggdHJhbnNmZXIw
+          HhcNMjYxMjE0MTIxMTA2WhcNMjYxMjE3MTIxMTA2WjArMSkwJwYDVQQDDCBQaXRj
+          aEF1ZGl0IFY0OCByZXNlYXJjaCB0cmFuc2ZlcjCCAaIwDQYJKoZIhvcNAQEBBQAD
+          ggGPADCCAYoCggGBANfEoe5MmDBjZwJ7xeSlhnzAw38e2+eYQCEk0cAtrhJID46e
+          8oBSYTqLJQQv1U1MHj8aGCJXBAGiHnipVr0T1BjMGlFtCRE04wAKxRwT+L08n4gi
+          p+HirvpqYK4f48VfK1EVG6uJ0VKDOBbSNNF51flbhLB9y4wkxeS2RkTU1P/HHIYa
+          Cipwt309ufE5+6PY6E4FLN2A5zVMHvVuQyz42Z4rXf9GLrfQ0+roORINXlK3qy8Y
+          qKuUlIBZVP3vj1YoJAOG6L6ai3fq94Lk4Pg+GwrVlZ/hSU3Q9JHmUTCFNUvI/aI+
+          BjeE7rGfMmFq/LqEbFsqyHdB9BGCHrT1YhOKQRfdEQLEqeBvtXnp2ng+9IOGmFLT
+          b1KNtQx2wv2i6rtqat8oUL/1T40+BaSseh/RYr1Hb7Fy1wLMKQsG7pmYL6ou2zng
+          LiGomBk2ddFI+LZSbOcc7Hode9zxxkPkO9M3Oqcrg3iGsPwvNY9EsEotXtOBFhSV
+          TefQD+wJEuKpBV3GzwIDAQABo1MwUTAdBgNVHQ4EFgQU0x1nY4znEn+w8gGrxY1R
+          iUxusGAwHwYDVR0jBBgwFoAU0x1nY4znEn+w8gGrxY1RiUxusGAwDwYDVR0TAQH/
+          BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAYEATzCDP8LzaeHIfMLGng8v2ht9puKo
+          dm1+ReqcKuX9lHtDU/XqGRGS+kNpzgnvC2aT6h1xNKtHKSU7Jgs97GQPwrjHZGCh
+          FIQJNPOaVTaRCKRUKJ5gFul299MuRGCmVEvj1X0330ln84+FyHycQPoBhr3naE1T
+          0YU7fdFjC1MTPxE0drof+0Tjq9u7niw8CfXNtQE5i15qS215Cg/za9IiuLtLCTIF
+          zydxTIsTcu2uTbIe+gn4hQE+J17dnQEvzEBOmKT51vdHqf7y7xsHoFtxAEd+7YOz
+          g/88L2HiuLHwhEdknrW/F6sS6pMKDjOXFv7fe1Nu4NUSXpFMBCCnT3kr7FOyAHQF
+          iwTiXbQ12L2CA8q8pTMyxpHvoa63O6Yt7OTrCdy1XYX94NbVrL4GBJqLRl4scSYf
+          2elmE0Rd5yCuHsnbjwSFAhOMIzhFxMDYJ9peI5soZ6nPkT2EZDMOcg4GGrV0t8c6
+          8k94Y9Zo1b1axPV1N2qDQV+Aymgito5qDSsb
+          -----END CERTIFICATE-----
+          CERT
+          tar -C ofb -czf selected.tar.gz .
+          openssl cms -encrypt -binary -aes-256-gcm -in selected.tar.gz -outform DER -out v48-ofb.cms recipient.pem
+          rm -rf ofb ofb.tar.gz selected.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pitchaudit-v48-ofb-encrypted
+          path: ${{ runner.temp }}/v48-ofb.cms
+          retention-days: 1
+          if-no-files-found: error
