@@ -1,0 +1,135 @@
+name: PitchAudit V43 targeted profiles private encrypted
+on:
+  push:
+    branches:
+      - pitchaudit/api-football-smoke-20261214
+    paths:
+      - '.github/workflows/pitchaudit-api-football-v43-20261214.yml'
+permissions:
+  contents: read
+concurrency:
+  group: pitchaudit-api-football-profile-batch
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Collect quota-limited profile pages without publishing plaintext
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        shell: bash
+        run: |
+          set -eu
+          umask 077
+          mkdir -p "$RUNNER_TEMP/pa-raw" "$RUNNER_TEMP/pa-encrypted"
+          cat > "$RUNNER_TEMP/pa-recipient.pem" <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEOTCCAqGgAwIBAgIUWR2wPe8dTt53hvi0NQs23LONwPwwDQYJKoZIhvcNAQEL
+          BQAwLDEqMCgGA1UEAwwhUGl0Y2hBdWRpdCBWNDMgZW5jcnlwdGVkIHRyYW5zZmVy
+          MB4XDTI2MTIxNDEwNTg1N1oXDTI2MTIxNzEwNTg1N1owLDEqMCgGA1UEAwwhUGl0
+          Y2hBdWRpdCBWNDMgZW5jcnlwdGVkIHRyYW5zZmVyMIIBojANBgkqhkiG9w0BAQEF
+          AAOCAY8AMIIBigKCAYEAtnAuypy/3kL/ZfxmnNKOzOvlKIpWtaVVRFnIVdV9wq4I
+          /qwacX07kOlqp6AEYQHPakZCpNXAiP8y4EJgbSZEzertHafIg+c3di+xdGHFF2rF
+          VXmipZKctF6q/w4pmC9NL5gFxoiDdGB49we28V4Pa6xbvmqt/3ji1Zr3VpikBfFR
+          8A/pUskZsbTk+93wcZI/47pKx17rWDvbMP2qmcmRbgHqVAgrDUVpbnqBWDfU0exw
+          AjHaVmCX1BfCUpQVHfKypOfRC+g5/+V2vj2bJuLg8Y7dc0KGJc8heTmBxqtDg2Kb
+          o3h1T6/Rc+VdZhtDFprZOxEl/qSseM05BmeNmCeteh6hOoNvlvx6OgWtA8WWbgOB
+          k+txy7mlq2YbGi+2JC67gbjIBAMkcMRrebOJY447owbN7rzho3Vu1Jn7I+Wem8b7
+          0OB4ed8Pd7W1DqCrLnd1D0jo1qqDRTCmRfUvBBUu5XOa9ICjXh7SjziKIp1qvoDE
+          NkjIF460StiRkLJy/iZTAgMBAAGjUzBRMB0GA1UdDgQWBBS/PVki31fKQp3ogCHj
+          L1W5tfqOMjAfBgNVHSMEGDAWgBS/PVki31fKQp3ogCHjL1W5tfqOMjAPBgNVHRMB
+          Af8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBgQAnbdYpkGwjlg1vU8b1P0GzGduw
+          mA5bJv6aG1p7bgXsZ4rD3nHtBWScYXRKN6BDe1YyWwXYagWRj2ZF4Lnz3lOIg0l5
+          ItQ8kDHpl6QRhoBk3JP0I4n9c6uEHGJls+H+cQ8i7LOoJQHm1yMsfrvOhui1PDXA
+          2ZpwoL0KX3LNOzFmGVumwfiWiO/X7J+Jq9x3jLof9jIGQtonJn6AKJHrTHbmVZ3B
+          9VBVsgIMXu9ecHgWkyTTYIFksPjdOHffR7ae/aO9aRAWmgyjleB1XxgyL7zDM0MR
+          ipi6CuSCsIy0V7dt3/H9DRfElbbWGWON6KmBy4ixQ1TJ287JY/kUoS3dGVcOPK1s
+          wjoNP59qR1/p3RQ6fF1RUbRciNqyX4lt192UZSEwhpR46LrQjiXmf9LB2Z+8CIG5
+          zOpfJetcyflvJTx4DqyEm+Lilg+wsEf1TxHjXnBPxDUgCKEJBnTU0Q63CuDoO1Sq
+          BQWCstTRXdvcByZXGgkjeVb1e3oCSXc8pseam+0=
+          -----END CERTIFICATE-----
+          CERT
+          openssl x509 -in "$RUNNER_TEMP/pa-recipient.pem" -noout -checkend 1800 >/dev/null
+          python3 - <<'PY'
+          import datetime, gzip, hashlib, json, os, pathlib, sys, time, urllib.request, urllib.parse, urllib.error
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"pa-raw"
+          key=os.environ.get("API_FOOTBALL_KEY","").strip()
+          def log(**kw): print(json.dumps(kw,sort_keys=True),flush=True)
+          if not key: log(result="secret_missing"); sys.exit(1)
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          attempts=0
+          remaining=None
+          last=0.0
+          def call(path,params=None):
+              global attempts,remaining,last
+              if attempts>=29 or (remaining is not None and remaining<=10): return None,"budget_stop"
+              if last: time.sleep(max(0,7.0-(time.monotonic()-last)))
+              attempts+=1
+              last=time.monotonic()
+              url="https://v3.football.api-sports.io/"+path
+              if params: url+="?"+urllib.parse.urlencode(params)
+              try:
+                  with opener.open(urllib.request.Request(url,headers={"x-apisports-key":key,"Accept":"application/json"}),timeout=25) as res:
+                      raw=res.read(4000001)
+                      h=res.headers.get("x-ratelimit-requests-remaining")
+                      if h and h.isdigit(): remaining=int(h)
+                  if len(raw)>4000000: return None,"oversize"
+                  data=json.loads(raw)
+                  if not isinstance(data,dict) or data.get("errors"): return None,"provider_error"
+                  return (data,raw),"ok"
+              except urllib.error.HTTPError as e: return None,"http_"+str(e.code)
+              except Exception as e: return None,type(e).__name__
+          got,reason=call("status")
+          if not got: log(result="status_failed",reason=reason);sys.exit(1)
+          status=got[0].get("response") or {}
+          r=status.get("requests") or {}
+          used,limit=r.get("current"),r.get("limit_day")
+          if (status.get("subscription") or {}).get("active") is not True or not isinstance(used,int) or limit!=100: log(result="free_plan_unverified");sys.exit(1)
+          remaining=min(remaining if remaining is not None else limit-used,limit-used)
+          log(result="quota_verified",remaining=remaining,limit=limit)
+          report={"start_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"queries":[],"stop":"budget_or_end"}
+          targets=[["search","Fortini"],["search","Bamba"],["player","30603"],["player","374799"],["player","435514"],["player","608142"],["player","633362"],["player","4743"],["player","24259"],["player","174605"],["player","24189"],["player","483116"],["player","381116"],["player","402386"],["player","531402"],["player","462278"],["player","543470"],["player","20715"],["player","442933"],["player","174806"],["player","570210"],["player","20873"],["player","275478"],["player","335162"],["player","613201"],["player","21451"],["player","456882"],["player","395810"]]
+          seen=set(); dates=0; total=0
+          for i,(kind,value) in enumerate(targets,1):
+              if remaining is None or remaining<=11 or attempts>=29: break
+              before=remaining
+              got,reason=call("players/profiles",{kind:int(value) if kind=="player" else value})
+              remaining=min(remaining,before-1)
+              if not got:
+                  report["stop"]=reason
+                  log(result="stopped",index=i,reason=reason)
+                  break
+              data,raw=got
+              paging=data.get("paging") or {}
+              rows=data.get("response")
+              if not isinstance(rows,list) or len(rows)>250:
+                  report["stop"]="schema_unexpected";break
+              ids=[(row.get("player") or {}).get("id") for row in rows]
+              if any(not isinstance(x,int) for x in ids) or len(set(ids))!=len(ids) or (kind=="player" and any(x!=int(value) for x in ids)):
+                  report["stop"]="id_invalid";break
+              fn=f"target-{i:05d}.json.gz"
+              payload=gzip.compress(raw,mtime=0)
+              (root/fn).write_bytes(payload)
+              dob=sum(bool(((row.get("player") or {}).get("birth") or {}).get("date")) for row in rows)
+              report["queries"].append({"index":i,"kind":kind,"query":value,"file":fn,"rows":len(rows),"dob":dob,"sha256":hashlib.sha256(payload).hexdigest(),"fetched_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"paging_total":paging.get("total")})
+              total+=len(rows); dates+=dob;seen.update(ids)
+              log(result="query_ok",index=i,kind=kind,count=len(rows),dob=dob,remaining=remaining,pages=paging.get("total"))
+          report.update(attempts=attempts,remaining=remaining,total_rows=total,unique_ids=len(seen),dob=dates)
+          (root/"manifest.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+          log(result="batch_finished",queries=len(report["queries"]),rows=total,unique_ids=len(seen),dob=dates,remaining=remaining,stop=report["stop"])
+          PY
+          tar -C "$RUNNER_TEMP/pa-raw" -czf "$RUNNER_TEMP/pa-profile-batch.tar.gz" .
+          openssl cms -encrypt -binary -aes-256-gcm -in "$RUNNER_TEMP/pa-profile-batch.tar.gz" -outform DER -out "$RUNNER_TEMP/pa-encrypted/v43-20261214.cms" "$RUNNER_TEMP/pa-recipient.pem"
+          rm -rf "$RUNNER_TEMP/pa-raw" "$RUNNER_TEMP/pa-profile-batch.tar.gz"
+          echo "Encrypted archive prepared; no plaintext artifact."
+      - name: Upload encrypted batch only
+        uses: actions/upload-artifact@v4
+        with:
+          name: pitchaudit-v43-encrypted-20261214
+          path: ${{ runner.temp }}/pa-encrypted/v43-20261214.cms
+          retention-days: 1
+          if-no-files-found: error
