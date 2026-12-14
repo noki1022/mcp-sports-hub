@@ -1,0 +1,108 @@
+name: PitchAudit V56 five-season source expansion
+on:
+  push:
+    branches: [pitchaudit/api-football-smoke-20261214]
+    paths: ['.github/workflows/pitchaudit-v56-five-season-snapshot.yml']
+permissions:
+  contents: read
+jobs:
+  collect:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Retrieve five documented league releases and retain scoped rows
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          mkdir -p scoped
+          python3 - <<'PY'
+          import urllib.request,json,pathlib,hashlib,lzma,sqlite3,concurrent.futures,os
+          p=pathlib.Path('scoped')
+          req=urllib.request.Request('https://api.github.com/repos/fm-devlab/11footy-dataset/releases/latest',headers={'User-Agent':'PitchAudit-private-research'})
+          with urllib.request.urlopen(req,timeout=30) as r: meta=json.load(r)
+          names=['england.premier-league','spain.la-liga','italy.serie-a','germany.bundesliga','france.ligue-1']
+          assets={a['name']:a for a in meta['assets']}
+          tables=['matches','match_players','match_team_sheets','match_team_statistics','match_events','player_match_statistics','player_match_event_counts','shots','applied_corrections','match_officials']
+          def get(n):
+              a=assets.get(n+'.db.xz')
+              if not a:return {'part':n,'status':'missing_asset'}
+              if a.get('size',0)>150000000:return {'part':n,'status':'size_cap'}
+              fn=pathlib.Path(n+'.db.xz'); db=pathlib.Path(n+'.db')
+              try:
+                  with urllib.request.urlopen(a['browser_download_url'],timeout=90) as r,fn.open('wb') as w:
+                      size=0
+                      while b:=r.read(1048576):
+                          size+=len(b)
+                          if size>150000000:raise ValueError('size_cap')
+                          w.write(b)
+                  sha=hashlib.sha256(fn.read_bytes()).hexdigest()
+                  if a.get('digest') and a['digest']!='sha256:'+sha:raise ValueError('checksum')
+                  with lzma.open(fn) as r,db.open('wb') as w:
+                      size=0
+                      while b:=r.read(1048576):
+                          size+=len(b)
+                          if size>2000000000:raise ValueError('unpacked_size')
+                          w.write(b)
+                  con=sqlite3.connect(p/(n+'.sqlite'))
+                  con.execute('attach database ? as src',(str(db.resolve()),))
+                  con.execute('create table seasons as select * from src.seasons')
+                  con.execute("create table matches as select m.* from src.matches m join src.seasons s using(season_id) where s.season in (2021,2022,2026) and m.local_date<='2026-12-14' and m.home_goals is not null and m.away_goals is not null")
+                  con.execute('create index m on matches(match_id)')
+                  counts={'matches':con.execute('select count(*) from matches').fetchone()[0]}
+                  for t in tables[1:]:
+                      if con.execute('select 1 from src.sqlite_master where name=?',(t,)).fetchone():
+                          con.execute(f'create table {t} as select a.* from src.{t} a join matches b using(match_id)')
+                          counts[t]=con.execute(f'select count(*) from {t}').fetchone()[0]
+                  for t in ['teams','competitions','format_version']:
+                      if con.execute('select 1 from src.sqlite_master where name=?',(t,)).fetchone():con.execute(f'create table {t} as select * from src.{t}')
+                  con.commit()
+                  assert con.execute('pragma integrity_check').fetchone()[0]=='ok'
+                  con.close()
+                  return {'part':n,'status':'ok','asset':a['browser_download_url'],'sha256':sha,'asset_updated_at':a.get('updated_at'),'rows':counts}
+              except Exception as e:
+                  (p/(n+'.sqlite')).unlink(missing_ok=True)
+                  return {'part':n,'status':type(e).__name__}
+              finally:
+                  fn.unlink(missing_ok=True);db.unlink(missing_ok=True)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool: results=list(pool.map(get,names))
+          (p/'manifest.json').write_text(json.dumps({'release':meta['tag_name'],'license':'CC BY-NC 4.0; private noncommercial research only','parts':results},indent=2))
+          print(json.dumps(results))
+          PY
+          cat > recipient.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIERzCCAq+gAwIBAgIUZ2CrzxHD1ynlcuFEfyL08uL8UT8wDQYJKoZIhvcNAQEL
+          BQAwMzExMC8GA1UEAwwoUGl0Y2hBdWRpdCBWNTYgcHJpdmF0ZSByZXNlYXJjaCB0
+          cmFuc2ZlcjAeFw0yNjEyMTQyMDI4MzZaFw0yNjEyMTcyMDI4MzZaMDMxMTAvBgNV
+          BAMMKFBpdGNoQXVkaXQgVjU2IHByaXZhdGUgcmVzZWFyY2ggdHJhbnNmZXIwggGi
+          MA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQDODVgWZ6r1BLWZ46b8LhuSYjjz
+          +Ymsez9dte66qkyj9Hjg5bp4W488N6fXkocQSI6ajAXyps4vkMwzskuHDFsndcre
+          kEQ33mftH3EENbTpyKjezFS81aKq9IdpP0NoX48cRhYC3WYo4pYP5xI+ij55YZcP
+          nZLpzcA69RDghoGKLq0j8A69lK0KFAS0GZxX6zO+FI2TXnghauKENUTwJBqsyopZ
+          PLxf1lR8Jp9dn1ufu6PL3/2ilcR1MKqXu/erlHMyYIJ5ry/yjR2YR9W3Qj5Azpsz
+          Wzur89zN+SlH8Yrlt2qk7iQcgttS4p39fzJ2vvLiQk8M6cY/wO0z5GUUqzuz22mw
+          IOkNuXYVZUrISi3OBjeYCxQzFCzCRjUAfU4CyI7HdEqRHbVq/ysXV8UOKzvWSBeZ
+          xullQbMqDhP+ZUhecXR+XB0Ltr+zFB2m+kjYsIQkSVgn60tgLC2h0S0/0GXeQtiO
+          C/4FovqDE4k5/EqVO9rtoijZicZQuYHLmOQZ7ncCAwEAAaNTMFEwHQYDVR0OBBYE
+          FObvVA7H+jRMw5tsFoCKG0z81dW4MB8GA1UdIwQYMBaAFObvVA7H+jRMw5tsFoCK
+          G0z81dW4MA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggGBAH5zicHq
+          oAkwcXtOjWT44JRqW+Jp7M0uhgGtCjS9UJ61HtFuAurQ3aVNn65qt9dBXqfHs1Ex
+          3+gooAI1fxUTyRxRvdFIIkFGaXRpCSaiofrNq2eNa2CmeA8afkQ6qCYm4dutJqzj
+          bgd0kZutHzKMhy7jrxdVSS03caDHzK14RyzWi+4c4vElXhsvzsdF1AXEVrzKqJLG
+          a19SpRJub8y96w4WeYsMUwKO+dO1a34uoNBNkuiBycJZp3ShjUYsCKb7N67/bVsr
+          YQblYgXwoXjN+O+gU2rS9ACh2wNpp4NWc4+2atU6YDbnMM56WHTYz8iEAbAewZdC
+          EAqo+GzLE7SjQpEKy3zATIuH6oZ5/x6fXvmLo9HNaMpbGshSXdl134Hz0yJ6iVZL
+          9mmNUkkrOFLkDcAJlDMOb+7pNqx7FvFrPeiZOm/zFdRVPiDQcE9odr7KoB0HLhDM
+          0SVaLsNByFi9X/aJJtolUDwDhSg3KJYsFlZc/jJmRgB4GS8zdlAwA9/FwA==
+          -----END CERTIFICATE-----
+          CERT
+          tar -C scoped -czf scoped.tar.gz .
+          openssl cms -encrypt -binary -aes-256-gcm -in scoped.tar.gz -outform DER -out v56.cms recipient.pem
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pitchaudit-v56-five-season-encrypted
+          path: ${{ runner.temp }}/v56.cms
+          retention-days: 1
+          if-no-files-found: error
