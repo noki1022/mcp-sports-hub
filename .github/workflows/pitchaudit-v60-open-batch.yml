@@ -51,23 +51,23 @@ jobs:
           lg=choose(cols,['league_id','league_api_id','competition_id'])
           date=choose(cols,['date','fixture_date','kickoff','kickoff_utc','match_date','date_utc'])
           season=choose(cols,['season','season_year','league_season'])
-          assert lg and date and season,cols
-          con.execute(f"create table selected as select * from fixtures where try_cast({lg} as bigint) in (39,140,135,78,61) and try_cast({season} as integer) between 2021 and 2026 and try_cast(substr(cast({date} as varchar),1,10) as date)<=date '2026-12-14'")
-          assert 'fixture_id' in cols
+          assert lg and date and 'id' in cols,cols
+          con.execute(f"create table selected as select * from fixtures where try_cast({lg} as bigint) in (39,140,135,78,61) and try_cast(substr(cast({date} as varchar),1,10) as date) between date '2021-07-01' and date '2026-12-14' and is_played=true")
+          assert 'id' in cols
           assert con.execute('select count(*) from selected').fetchone()[0]>1000
           for n in names:
               cc=manifest['files'][n]['columns']
               if n=='fixtures': query='select * from selected'
-              elif 'fixture_id' in cc: query=f'select t.* from {n} t semi join selected s using(fixture_id)'
+              elif 'fixture_id' in cc: query=f'select t.* from {n} t semi join selected s on t.fixture_id=s.id'
               elif n=='players':
-                  pid=choose(cc,['player_id','id','api_id'])
+                  pid=choose(cc,['id','player_id','api_id','api_football_id'])
                   fc=manifest['files']['fixture_players']['columns'];fpid=choose(fc,['player_id','player_api_id','api_id'])
                   assert pid and fpid,(cc,fc)
                   query=f'select t.* from players t semi join (select distinct p.{fpid} as id from fixture_players p semi join selected s using(fixture_id)) a on t.{pid}=a.id'
               else: query='select * from teams'
-              out=p/(n+'.parquet')
-              con.execute(f"copy ({query}) to '{out}' (format parquet,compression zstd)")
-              cnt=con.execute(f"select count(*) from read_parquet('{out}')").fetchone()[0]
+              out=p/(n+'.csv.gz')
+              con.execute(f"copy ({query}) to '{out}' (format csv,header true,compression gzip)")
+              cnt=con.execute(f'select count(*) from ({query})').fetchone()[0]
               manifest['files'][n].update(scoped_rows=cnt,scoped_sha256=hashlib.sha256(out.read_bytes()).hexdigest())
               print(n,cnt,cc,flush=True)
           (p/'manifest.json').write_text(json.dumps(manifest,indent=2))
