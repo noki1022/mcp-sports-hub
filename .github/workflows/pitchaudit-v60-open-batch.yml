@@ -33,7 +33,7 @@ jobs:
                       w.write(b)
           with urllib.request.urlopen(root+'/api/datasets/'+repo,timeout=30) as r: meta=json.load(r)
           rev=meta['sha']; base=root+'/datasets/'+repo+'/resolve/'+rev+'/'
-          names=['fixtures','teams','players','fixture_lineups','fixture_players','fixture_players_stats_flat']
+          names=['fixtures','teams','leagues','players','fixture_lineups','fixture_players','fixture_players_stats_flat']
           manifest={'repo':repo,'revision':rev,'publisher_license':meta.get('cardData',{}).get('license'),'retrieved_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'files':{},'notes':'Publisher declares API-Football and football-data.co.uk; source rights and independent origin require verification. Research only.'}
           def get(n):
               src=pathlib.Path(n+'.parquet');fetch(base+src.name,src)
@@ -52,7 +52,10 @@ jobs:
           date=choose(cols,['date','fixture_date','kickoff','kickoff_utc','match_date','date_utc'])
           season=choose(cols,['season','season_year','league_season'])
           assert lg and date and 'id' in cols,cols
-          con.execute(f"create table selected as select * from fixtures where try_cast({lg} as bigint) in (39,140,135,78,61) and try_cast(substr(cast({date} as varchar),1,10) as date) between date '2021-07-01' and date '2026-12-14' and is_played=true")
+          lc=manifest['files']['leagues']['columns']
+          print('league columns',lc)
+          assert 'id' in lc and 'api_football_id' in lc
+          con.execute(f"create table selected as select * from fixtures where {lg} in (select id from leagues where api_football_id in (39,140,135,78,61)) and try_cast(substr(cast({date} as varchar),1,10) as date) between date '2021-07-01' and date '2026-12-14' and is_played=true")
           assert 'id' in cols
           assert con.execute('select count(*) from selected').fetchone()[0]>1000
           for n in names:
@@ -63,8 +66,8 @@ jobs:
                   pid=choose(cc,['id','player_id','api_id','api_football_id'])
                   fc=manifest['files']['fixture_players']['columns'];fpid=choose(fc,['player_id','player_api_id','api_id'])
                   assert pid and fpid,(cc,fc)
-                  query=f'select t.* from players t semi join (select distinct p.{fpid} as id from fixture_players p semi join selected s using(fixture_id)) a on t.{pid}=a.id'
-              else: query='select * from teams'
+                  query=f'select t.* from players t semi join (select distinct p.{fpid} as id from fixture_players p semi join selected s on p.fixture_id=s.id) a on t.{pid}=a.id'
+              else: query='select * from '+n
               out=p/(n+'.csv.gz')
               con.execute(f"copy ({query}) to '{out}' (format csv,header true,compression gzip)")
               cnt=con.execute(f'select count(*) from ({query})').fetchone()[0]
