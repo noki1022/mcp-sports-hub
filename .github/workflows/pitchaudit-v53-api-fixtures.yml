@@ -1,0 +1,121 @@
+name: PitchAudit V53 API batch match research
+on:
+  push:
+    branches: [pitchaudit/api-football-smoke-20261214]
+    paths: ['.github/workflows/pitchaudit-v53-api-fixtures.yml']
+permissions:
+  contents: read
+concurrency:
+  group: pitchaudit-api-football-profile-batch
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check free quota then fetch bounded fixture groups
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          mkdir pa53
+          python3 - <<'PY'
+          import urllib.request,urllib.parse,urllib.error,json,os,time,pathlib,datetime,hashlib,gzip
+          p=pathlib.Path('pa53')
+          key=os.environ.get('API_FOOTBALL_KEY','').strip()
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw):return None
+          op=urllib.request.build_opener(NoRedirect())
+          remaining=None;calls=0;last=0
+          report={'requests':[],'details':0}
+          def req(path,params=None,save=None):
+              global remaining,calls,last
+              if path!='status' and (remaining is None or remaining<=10 or calls>=20):return None,'quota_stop'
+              if last:time.sleep(max(0,7-(time.monotonic()-last)))
+              last=time.monotonic();calls+=1
+              if not key:return None,'key_missing'
+              if path!='status':remaining-=1
+              try:
+                  url='https://v3.football.api-sports.io/'+path+('?' + urllib.parse.urlencode(params) if params else '')
+                  with op.open(urllib.request.Request(url,headers={'x-apisports-key':key,'Accept':'application/json'}),timeout=25) as r:
+                      raw=r.read(12000001)
+                      h=r.headers.get('x-ratelimit-requests-remaining')
+                      if h and h.isdigit():remaining=min(remaining,int(h)) if remaining is not None else int(h)
+                  if len(raw)>12000000:return None,'oversize'
+                  j=json.loads(raw)
+                  if j.get('errors'):
+                      return None,'provider_error'
+                  if save:
+                      z=gzip.compress(raw,mtime=0);(p/save).write_bytes(z)
+                      report['requests'].append({'file':save,'path':path,'params':params,'sha256':hashlib.sha256(z).hexdigest(),'rows':len(j.get('response',[])),'fetched_utc':datetime.datetime.now(datetime.timezone.utc).isoformat()})
+                  return j,'ok'
+              except urllib.error.HTTPError as e:return None,'http_'+str(e.code)
+              except Exception as e:return None,type(e).__name__
+          status,reason=req('status')
+          if status:
+              resp=status.get('response',{});rs=resp.get('requests',{});active=resp.get('subscription',{}).get('active')
+              used,limit=rs.get('current'),rs.get('limit_day')
+              if active is True and isinstance(used,int) and limit==100:
+                  remaining=min(remaining if remaining is not None else 100-used,100-used)
+                  report['quota_initial']=remaining
+                  ids=[]
+                  for league in [39,140,135,78,61]:
+                      j,why=req('fixtures',{'league':league,'season':2026,'from':'2026-11-09','to':'2026-12-14','status':'FT-AET-PEN'},f'league-{league}.json.gz')
+                      if not j:
+                          report['stop']=why;break
+                      for row in j.get('response',[]):
+                          fid=row.get('fixture',{}).get('id')
+                          if isinstance(fid,int):ids.append(fid)
+                  ids=sorted(set(ids))
+                  report['fixture_ids']=len(ids)
+                  for i in range(0,min(len(ids),200),20):
+                      j,why=req('fixtures',{'ids':'-'.join(str(x) for x in ids[i:i+20])},f'detail-{i//20}.json.gz')
+                      if not j:
+                          report['stop']=why;break
+                      report['details']+=len(j.get('response',[]))
+              else:report['stop']='free_plan_unverified'
+          else:report['stop']=reason
+          report['calls']=calls;report['remaining']=remaining
+          (p/'manifest.json').write_text(json.dumps(report,indent=2))
+          print('summary',json.dumps({k:v for k,v in report.items() if k!='requests'}))
+          PY
+          cat > recipient.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIERzCCAq+gAwIBAgIUe0hNqtulsPa+wzJRRNrhd1zEQKEwDQYJKoZIhvcNAQEL
+          BQAwMzExMC8GA1UEAwwoUGl0Y2hBdWRpdCBWNTMgcHJpdmF0ZSByZXNlYXJjaCB0
+          cmFuc2ZlcjAeFw0yNjEyMTQxOTQzNTdaFw0yNjEyMTcxOTQzNTdaMDMxMTAvBgNV
+          BAMMKFBpdGNoQXVkaXQgVjUzIHByaXZhdGUgcmVzZWFyY2ggdHJhbnNmZXIwggGi
+          MA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQCkqenGDjkJi6uj6+QqqzkSsVtO
+          tEqRQHnAuod1vE2zlJssUEpD/pXvQDpzhA0V5WXIz75CrS0IvX8uki2lVjV7avD3
+          KlTwJPQISCAepmXtzfeUXtYSF/wkeH+vjelf5NhgOf+WzI0lMLeR3JuFk6Bbyu65
+          YumnV2eV5WMUItnEi6quMHhwhh//FG9Aa+tkSr4NpAjcF/FOlmjsfXB1g+8ZCk53
+          K359dQ/JuhPKcpxEl/gdWSRCfi+yyyUuc6bKICqEUlzWKhme9aaaee2dao5nogTR
+          RfPCQSggZnXT1JUKEa+3/l/Cl2KqsBo31mr52i85xJWRr7FKmWHwSrT0QVTirmF3
+          1rFalm5SK1HZHs9nKpMwplmL1rhmJ7dwIUgqjQmcK9iiLVtNArQl90QGr8Nw5L01
+          m8RCo5n7fElIP8LF5hueVS9cFhSE3QAc2YWR3luQAVUEusKYbLJ+Hy1k6f3G51u8
+          rjx4IwghXMs/OHndkohUC41fgyP4z4FpBp5DwKUCAwEAAaNTMFEwHQYDVR0OBBYE
+          FFOsQuEDFQXseej5fUwxtBeMXKvEMB8GA1UdIwQYMBaAFFOsQuEDFQXseej5fUwx
+          tBeMXKvEMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggGBAAwxYafE
+          pJDQXfSKUUROfC5lc5chj3o3/wE6Vs4+z/ecBEy7GSiuW+T6G46TuVObGK/oeXsU
+          le94sFw7dA2+To73cg4A92Md+SBX4gA8hpVbRqB83VDn+Ysy9EL5gLzX91IVQOzF
+          PR/ppJk/Ft2eHgP5uObnDQ2H13rTk44zrse4Vc6rctgRK4OFNSWCTs823Yn60qk3
+          9LGWoECaR/Vy2hraZpfuuB+OP6JaeG2GFzTTYwcu+HIoopDBskKCxCF3IKgUmNe0
+          trHw/xC3RqlyyIDPD7OLaU5rA06vnplfnapvBt4oJmhh/Ud/mjpnxH7eW0R/UObT
+          gkWRhbIAcAdZuLrLr68dzkFKSC1oASIXmt8JxSkUsv9OSveaMU1pRN15X9m307Tj
+          9OymE9B/xSx8gLEsguG0QEQOFLoCqlWlHv6t8L6lIPkacej6L29lOc8D2VjfCGhP
+          8PChuh8rZ2x9ijvAnPAoBbCU7Q1bWICtyJq4oI+jU2N9eHa14X4bBm8v1A==
+          -----END CERTIFICATE-----
+          CERT
+          tar -C pa53 -czf pa53.tar.gz .
+          openssl cms -encrypt -binary -aes-256-gcm -in pa53.tar.gz -outform DER -out pa53.cms recipient.pem
+          rm -rf pa53 pa53.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pitchaudit-v53-api-fixtures-encrypted
+          path: ${{ runner.temp }}/pa53.cms
+          retention-days: 1
+          if-no-files-found: error
