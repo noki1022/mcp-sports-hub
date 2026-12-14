@@ -1,0 +1,102 @@
+name: PitchAudit API-Football one-time read-only smoke
+on:
+  push:
+    branches:
+      - pitchaudit/api-football-smoke-20261214
+    paths:
+      - '.github/workflows/pitchaudit-api-football-smoke.yml'
+permissions:
+  contents: read
+concurrency:
+  group: pitchaudit-api-football-smoke-once
+  cancel-in-progress: false
+jobs:
+  probe:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check API access without exposing account or raw data
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, json, sys, urllib.request, urllib.parse, urllib.error
+          key = os.environ.get("API_FOOTBALL_KEY", "").strip()
+          def log(**kw):
+              print(json.dumps(kw, sort_keys=True), flush=True)
+          if not key:
+              log(result="secret_missing")
+              sys.exit(1)
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          calls = 0
+          remaining = None
+          def call(label, path, params=None):
+              global calls, remaining
+              if calls >= 5 or (remaining is not None and remaining <= 10):
+                  log(endpoint=label, result="budget_stop")
+                  return None
+              calls += 1
+              url = "https://v3.football.api-sports.io/" + path
+              if params:
+                  url += "?" + urllib.parse.urlencode(params)
+              req = urllib.request.Request(url, headers={"x-apisports-key": key, "Accept": "application/json"})
+              try:
+                  with opener.open(req, timeout=20) as res:
+                      raw = res.read(4000001)
+                      if len(raw) > 4000000:
+                          log(endpoint=label, result="oversize")
+                          return None
+                      data = json.loads(raw)
+                      header = res.headers.get("x-ratelimit-requests-remaining")
+                      if header and header.isdigit():
+                          remaining = int(header)
+                  if data.get("errors"):
+                      log(endpoint=label, result="provider_error", error_count=len(data["errors"]))
+                      return None
+                  return data
+              except urllib.error.HTTPError as e:
+                  log(endpoint=label, result="http_error", http_status=e.code)
+              except Exception as e:
+                  log(endpoint=label, result="failed", error_type=type(e).__name__)
+              return None
+          status = call("status", "status")
+          if not status:
+              sys.exit(1)
+          response = status.get("response")
+          if not isinstance(response, dict):
+              log(result="status_schema_unexpected")
+              sys.exit(1)
+          requests = response.get("requests") or {}
+          current, limit = requests.get("current"), requests.get("limit_day")
+          active = (response.get("subscription") or {}).get("active") is True
+          if not active or not isinstance(current, int) or not isinstance(limit, int):
+              log(result="subscription_or_quota_unverified")
+              sys.exit(1)
+          remaining = min(remaining if remaining is not None else limit-current, limit-current)
+          log(endpoint="status", result="ok", subscription_active=active, daily_limit=limit, used=current, remaining=remaining)
+          if remaining < 14:
+              log(result="insufficient_reserved_quota", attempts=calls)
+              sys.exit(0)
+          squad = call("squad", "players/squads", {"team": 496})
+          players = []
+          if squad:
+              for team in squad.get("response", []):
+                  players.extend(team.get("players") or [])
+              log(endpoint="squad", result="ok", count=len(players), has_id=sum(isinstance(p.get("id"),int) for p in players))
+          pid = next((p["id"] for p in players if isinstance(p.get("id"),int)), None)
+          def profiles(label, data):
+              if data is None:
+                  return
+              rows = [r.get("player") or {} for r in data.get("response", [])]
+              log(endpoint=label, result="ok", count=len(rows), has_id=sum(isinstance(p.get("id"),int) for p in rows), has_birth_date=sum(bool((p.get("birth") or {}).get("date")) for p in rows), has_nationality=sum(bool(p.get("nationality")) for p in rows), pages=(data.get("paging") or {}).get("total"))
+          if pid is not None:
+              profiles("single_profile", call("single_profile", "players/profiles", {"player":pid}))
+          profiles("bulk_profiles", call("bulk_profiles", "players/profiles", {"page":1}))
+          profiles("serie_a_2026", call("serie_a_2026", "players", {"league":135,"season":2026,"page":1}))
+          log(result="probe_finished", attempts=calls, quota_remaining=remaining, raw_data_published=False)
+          PY
