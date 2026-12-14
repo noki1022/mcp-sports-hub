@@ -1,0 +1,109 @@
+name: PitchAudit V60 open historical evidence import
+on:
+  push:
+    branches: [pitchaudit/api-football-smoke-20261214]
+    paths: ['.github/workflows/pitchaudit-v60-open-batch.yml']
+permissions:
+  contents: read
+jobs:
+  collect:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Retrieve published parquet snapshot and scope five leagues
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          mkdir scoped
+          python3 -m pip install --quiet duckdb
+          python3 - <<'PY'
+          import urllib.request,json,pathlib,hashlib,concurrent.futures,duckdb,datetime
+          p=pathlib.Path('scoped')
+          root='https://huggingface.co'
+          repo='eatpizzanot/soccer-dataset'
+          def fetch(url,path,cap=150000000):
+              with urllib.request.urlopen(url,timeout=90) as r,path.open('wb') as w:
+                  n=0
+                  while b:=r.read(1048576):
+                      n+=len(b)
+                      if n>cap:raise ValueError('size cap')
+                      w.write(b)
+          with urllib.request.urlopen(root+'/api/datasets/'+repo,timeout=30) as r: meta=json.load(r)
+          rev=meta['sha']; base=root+'/datasets/'+repo+'/resolve/'+rev+'/'
+          names=['fixtures','teams','players','fixture_lineups','fixture_players','fixture_players_stats_flat']
+          manifest={'repo':repo,'revision':rev,'publisher_license':meta.get('cardData',{}).get('license'),'retrieved_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'files':{},'notes':'Publisher declares API-Football and football-data.co.uk; source rights and independent origin require verification. Research only.'}
+          def get(n):
+              src=pathlib.Path(n+'.parquet');fetch(base+src.name,src)
+              return n,{'url':base+src.name,'sha256':hashlib.sha256(src.read_bytes()).hexdigest(),'bytes':src.stat().st_size}
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
+              manifest['files']=dict(ex.map(get,names))
+          con=duckdb.connect()
+          for n in names:
+              con.execute(f"create view {n} as select * from read_parquet('{n}.parquet')")
+              manifest['files'][n]['columns']=[x[0] for x in con.execute('describe '+n).fetchall()]
+          cols=manifest['files']['fixtures']['columns']
+          print('fixtures columns',cols)
+          def choose(cols,options):
+              return next((x for x in options if x in cols),None)
+          lg=choose(cols,['league_id','league_api_id','competition_id'])
+          date=choose(cols,['date','fixture_date','kickoff','kickoff_utc','match_date','date_utc'])
+          season=choose(cols,['season','season_year','league_season'])
+          assert lg and date and season,cols
+          con.execute(f"create table selected as select * from fixtures where try_cast({lg} as bigint) in (39,140,135,78,61) and try_cast({season} as integer) between 2021 and 2026 and try_cast(substr(cast({date} as varchar),1,10) as date)<=date '2026-12-14'")
+          assert 'fixture_id' in cols
+          assert con.execute('select count(*) from selected').fetchone()[0]>1000
+          for n in names:
+              cc=manifest['files'][n]['columns']
+              if n=='fixtures': query='select * from selected'
+              elif 'fixture_id' in cc: query=f'select t.* from {n} t semi join selected s using(fixture_id)'
+              elif n=='players':
+                  pid=choose(cc,['player_id','id','api_id'])
+                  fc=manifest['files']['fixture_players']['columns'];fpid=choose(fc,['player_id','player_api_id','api_id'])
+                  assert pid and fpid,(cc,fc)
+                  query=f'select t.* from players t semi join (select distinct p.{fpid} as id from fixture_players p semi join selected s using(fixture_id)) a on t.{pid}=a.id'
+              else: query='select * from teams'
+              out=p/(n+'.parquet')
+              con.execute(f"copy ({query}) to '{out}' (format parquet,compression zstd)")
+              cnt=con.execute(f"select count(*) from read_parquet('{out}')").fetchone()[0]
+              manifest['files'][n].update(scoped_rows=cnt,scoped_sha256=hashlib.sha256(out.read_bytes()).hexdigest())
+              print(n,cnt,cc,flush=True)
+          (p/'manifest.json').write_text(json.dumps(manifest,indent=2))
+          PY
+          cat > recipient.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIERzCCAq+gAwIBAgIUZ2CrzxHD1ynlcuFEfyL08uL8UT8wDQYJKoZIhvcNAQEL
+          BQAwMzExMC8GA1UEAwwoUGl0Y2hBdWRpdCBWNTYgcHJpdmF0ZSByZXNlYXJjaCB0
+          cmFuc2ZlcjAeFw0yNjEyMTQyMDI4MzZaFw0yNjEyMTcyMDI4MzZaMDMxMTAvBgNV
+          BAMMKFBpdGNoQXVkaXQgVjU2IHByaXZhdGUgcmVzZWFyY2ggdHJhbnNmZXIwggGi
+          MA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQDODVgWZ6r1BLWZ46b8LhuSYjjz
+          +Ymsez9dte66qkyj9Hjg5bp4W488N6fXkocQSI6ajAXyps4vkMwzskuHDFsndcre
+          kEQ33mftH3EENbTpyKjezFS81aKq9IdpP0NoX48cRhYC3WYo4pYP5xI+ij55YZcP
+          nZLpzcA69RDghoGKLq0j8A69lK0KFAS0GZxX6zO+FI2TXnghauKENUTwJBqsyopZ
+          PLxf1lR8Jp9dn1ufu6PL3/2ilcR1MKqXu/erlHMyYIJ5ry/yjR2YR9W3Qj5Azpsz
+          Wzur89zN+SlH8Yrlt2qk7iQcgttS4p39fzJ2vvLiQk8M6cY/wO0z5GUUqzuz22mw
+          IOkNuXYVZUrISi3OBjeYCxQzFCzCRjUAfU4CyI7HdEqRHbVq/ysXV8UOKzvWSBeZ
+          xullQbMqDhP+ZUhecXR+XB0Ltr+zFB2m+kjYsIQkSVgn60tgLC2h0S0/0GXeQtiO
+          C/4FovqDE4k5/EqVO9rtoijZicZQuYHLmOQZ7ncCAwEAAaNTMFEwHQYDVR0OBBYE
+          FObvVA7H+jRMw5tsFoCKG0z81dW4MB8GA1UdIwQYMBaAFObvVA7H+jRMw5tsFoCK
+          G0z81dW4MA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggGBAH5zicHq
+          oAkwcXtOjWT44JRqW+Jp7M0uhgGtCjS9UJ61HtFuAurQ3aVNn65qt9dBXqfHs1Ex
+          3+gooAI1fxUTyRxRvdFIIkFGaXRpCSaiofrNq2eNa2CmeA8afkQ6qCYm4dutJqzj
+          bgd0kZutHzKMhy7jrxdVSS03caDHzK14RyzWi+4c4vElXhsvzsdF1AXEVrzKqJLG
+          a19SpRJub8y96w4WeYsMUwKO+dO1a34uoNBNkuiBycJZp3ShjUYsCKb7N67/bVsr
+          YQblYgXwoXjN+O+gU2rS9ACh2wNpp4NWc4+2atU6YDbnMM56WHTYz8iEAbAewZdC
+          EAqo+GzLE7SjQpEKy3zATIuH6oZ5/x6fXvmLo9HNaMpbGshSXdl134Hz0yJ6iVZL
+          9mmNUkkrOFLkDcAJlDMOb+7pNqx7FvFrPeiZOm/zFdRVPiDQcE9odr7KoB0HLhDM
+          0SVaLsNByFi9X/aJJtolUDwDhSg3KJYsFlZc/jJmRgB4GS8zdlAwA9/FwA==
+          -----END CERTIFICATE-----
+          CERT
+          tar -C scoped -czf scoped.tar.gz .
+          openssl cms -encrypt -binary -aes-256-gcm -in scoped.tar.gz -outform DER -out v60.cms recipient.pem
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pitchaudit-v60-snapshot-encrypted
+          path: ${{ runner.temp }}/v60.cms
+          retention-days: 1
+          if-no-files-found: error
