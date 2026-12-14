@@ -1,0 +1,95 @@
+name: PitchAudit V50 five-league current season research
+on:
+  push:
+    branches: [pitchaudit/api-football-smoke-20261214]
+    paths: ['.github/workflows/pitchaudit-v50-current-season.yml']
+permissions:
+  contents: read
+jobs:
+  collect:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Collect public scoreboards and match sheets in bounded batch
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          mkdir pa50
+          python3 - <<'PY'
+          import concurrent.futures as cf, datetime, json, pathlib, urllib.request, urllib.parse, time, hashlib
+          d=pathlib.Path('pa50')
+          leagues={'eng.1':'E0','esp.1':'SP1','ita.1':'I1','ger.1':'D1','fra.1':'F1'}
+          manifests=[]
+          def get(url,name):
+              try:
+                  req=urllib.request.Request(url,headers={'Accept':'application/json,text/csv,*/*','User-Agent':'PitchAudit-private-research/1.0'})
+                  with urllib.request.urlopen(req,timeout=20) as r:
+                      raw=r.read(4000001)
+                  if len(raw)>4000000:raise ValueError('oversize')
+                  if name.endswith('.json'): json.loads(raw)
+                  (d/name).write_bytes(raw)
+                  return {'file':name,'url':url,'sha256':hashlib.sha256(raw).hexdigest(),'fetched_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'status':'ok'}
+              except Exception as e: return {'file':name,'url':url,'status':type(e).__name__}
+          jobs=[]
+          base='https://site.api.espn.com/apis/site/v2/sports/soccer/'
+          for lg,code in leagues.items():
+              manifests.append(get('https://www.football-data.co.uk/mmz4281/2627/'+code+'.csv',code+'.csv'))
+              name=lg+'-scoreboard.json'
+              rec=get(base+lg+'/scoreboard?dates=20261109-20261214&limit=1000',name);manifests.append(rec)
+              if rec['status']!='ok':continue
+              data=json.loads((d/name).read_bytes())
+              for e in data.get('events',[]):
+                  if e.get('status',{}).get('type',{}).get('completed') is not True:continue
+                  date=e.get('date','')[:10]
+                  if not '2026-11-09'<=date<='2026-12-14':continue
+                  i=str(e.get('id',''))
+                  if i.isdigit():jobs.append((base+lg+'/summary?event='+i,lg+'-'+i+'.json'))
+          jobs=list(dict.fromkeys(jobs))
+          if len(jobs)>240:raise ValueError('unexpected fixture count')
+          def limited(j):
+              time.sleep(.5)
+              return get(*j)
+          with cf.ThreadPoolExecutor(max_workers=3) as pool:
+              manifests.extend(pool.map(limited,jobs))
+          (d/'manifest.json').write_text(json.dumps(manifests,indent=2))
+          print('summary targets',len(jobs),'files acquired',sum(r['status']=='ok' for r in manifests))
+          PY
+          cat > recipient.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIENzCCAp+gAwIBAgIUJZWVU4BoG1c5VxrjqxCex4LA5YYwDQYJKoZIhvcNAQEL
+          BQAwKzEpMCcGA1UEAwwgUGl0Y2hBdWRpdCBWNDggcmVzZWFyY2ggdHJhbnNmZXIw
+          HhcNMjYxMjE0MTIxMTA2WhcNMjYxMjE3MTIxMTA2WjArMSkwJwYDVQQDDCBQaXRj
+          aEF1ZGl0IFY0OCByZXNlYXJjaCB0cmFuc2ZlcjCCAaIwDQYJKoZIhvcNAQEBBQAD
+          ggGPADCCAYoCggGBANfEoe5MmDBjZwJ7xeSlhnzAw38e2+eYQCEk0cAtrhJID46e
+          8oBSYTqLJQQv1U1MHj8aGCJXBAGiHnipVr0T1BjMGlFtCRE04wAKxRwT+L08n4gi
+          p+HirvpqYK4f48VfK1EVG6uJ0VKDOBbSNNF51flbhLB9y4wkxeS2RkTU1P/HHIYa
+          Cipwt309ufE5+6PY6E4FLN2A5zVMHvVuQyz42Z4rXf9GLrfQ0+roORINXlK3qy8Y
+          qKuUlIBZVP3vj1YoJAOG6L6ai3fq94Lk4Pg+GwrVlZ/hSU3Q9JHmUTCFNUvI/aI+
+          BjeE7rGfMmFq/LqEbFsqyHdB9BGCHrT1YhOKQRfdEQLEqeBvtXnp2ng+9IOGmFLT
+          b1KNtQx2wv2i6rtqat8oUL/1T40+BaSseh/RYr1Hb7Fy1wLMKQsG7pmYL6ou2zng
+          LiGomBk2ddFI+LZSbOcc7Hode9zxxkPkO9M3Oqcrg3iGsPwvNY9EsEotXtOBFhSV
+          TefQD+wJEuKpBV3GzwIDAQABo1MwUTAdBgNVHQ4EFgQU0x1nY4znEn+w8gGrxY1R
+          iUxusGAwHwYDVR0jBBgwFoAU0x1nY4znEn+w8gGrxY1RiUxusGAwDwYDVR0TAQH/
+          BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAYEATzCDP8LzaeHIfMLGng8v2ht9puKo
+          dm1+ReqcKuX9lHtDU/XqGRGS+kNpzgnvC2aT6h1xNKtHKSU7Jgs97GQPwrjHZGCh
+          FIQJNPOaVTaRCKRUKJ5gFul299MuRGCmVEvj1X0330ln84+FyHycQPoBhr3naE1T
+          0YU7fdFjC1MTPxE0drof+0Tjq9u7niw8CfXNtQE5i15qS215Cg/za9IiuLtLCTIF
+          zydxTIsTcu2uTbIe+gn4hQE+J17dnQEvzEBOmKT51vdHqf7y7xsHoFtxAEd+7YOz
+          g/88L2HiuLHwhEdknrW/F6sS6pMKDjOXFv7fe1Nu4NUSXpFMBCCnT3kr7FOyAHQF
+          iwTiXbQ12L2CA8q8pTMyxpHvoa63O6Yt7OTrCdy1XYX94NbVrL4GBJqLRl4scSYf
+          2elmE0Rd5yCuHsnbjwSFAhOMIzhFxMDYJ9peI5soZ6nPkT2EZDMOcg4GGrV0t8c6
+          8k94Y9Zo1b1axPV1N2qDQV+Aymgito5qDSsb
+          -----END CERTIFICATE-----
+          CERT
+          tar -C pa50 -czf selected.tar.gz .
+          openssl cms -encrypt -binary -aes-256-gcm -in selected.tar.gz -outform DER -out v50-current.cms recipient.pem
+          rm -rf pa50 selected.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pitchaudit-v50-current-encrypted
+          path: ${{ runner.temp }}/v50-current.cms
+          retention-days: 1
+          if-no-files-found: error
