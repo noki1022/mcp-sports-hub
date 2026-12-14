@@ -1,0 +1,63 @@
+name: PitchAudit V44 public profile snapshot private research
+on:
+  push:
+    branches: [pitchaudit/api-football-smoke-20261214]
+    paths: ['.github/workflows/pitchaudit-v44-public-profile-import.yml']
+permissions:
+  contents: read
+jobs:
+  collect:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download documented historical public CSV and encrypt
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --max-time 90 --max-filesize 35000000 'https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/players.csv.gz' -o tm_profiles.csv.gz
+          gzip -t tm_profiles.csv.gz
+          python3 - <<'PY'
+          import csv,gzip
+          with gzip.open('tm_profiles.csv.gz','rt',encoding='utf-8-sig') as f:
+              r=csv.DictReader(f)
+              assert {'player_id','name','date_of_birth','foot'} <= set(r.fieldnames)
+              print('validated rows',sum(1 for _ in r))
+          PY
+          cat > recipient.crt <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEOTCCAqGgAwIBAgIUeVYgD4YstHQnmKQIBWNTJy42Ng4wDQYJKoZIhvcNAQEL
+          BQAwLDEqMCgGA1UEAwwhUGl0Y2hBdWRpdCBWNDQgZW5jcnlwdGVkIHRyYW5zZmVy
+          MB4XDTI2MTIxNDExMDY0M1oXDTI2MTIxNzExMDY0M1owLDEqMCgGA1UEAwwhUGl0
+          Y2hBdWRpdCBWNDQgZW5jcnlwdGVkIHRyYW5zZmVyMIIBojANBgkqhkiG9w0BAQEF
+          AAOCAY8AMIIBigKCAYEA1qjrInLW4XnDLthIZz4LSOdLPKmGERVCJDi05wp5S0WL
+          qrAbpow8finU01U+m2GYxjOxWL68v8kfJU/dsSq9nhSTnEymruz3sK+5TDV6tO66
+          gPUePBpkj28eRQVSzVba7SD1IDUZlIljr+ZgqbFKWA/8MSXld5BUaGJImtm9Nl14
+          ITf2J71agWD3CbeR3yM5Snux7pAmsTzzZty3tWXSNXR2GYomluPdEVc+mu2xFYCk
+          TaFzpPxfKj9Pppbj5I1Zy3R5n9JL3G+9iqNP9z+5ti+XbURm0fhN1gtFKDNZGZ7r
+          fd4HXebKQ3Xv3PMC/SeaqS/vEsri43rliG4nic8p9nYWYI/3+WNcWF2W2ewTkSCx
+          nxw3Q4PIFXNJ2/jh3goqYvvE7YkYYjVJTN7xYVHLikq+mxY75SYQ1NGA/tJXtxuk
+          IkSHd7XCqdgJrO3eBxRhpE4V29pzlzVkNKVBe1QnwxGfgN0LW2fgr0TD/Kn0/Mgp
+          GqeztF0LZIldJFttOB/JAgMBAAGjUzBRMB0GA1UdDgQWBBQCYIRmk1tJMBsy80Uc
+          Xc4gVm2arTAfBgNVHSMEGDAWgBQCYIRmk1tJMBsy80UcXc4gVm2arTAPBgNVHRMB
+          Af8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBgQAQHH9dZL+9J/Dcb+KAXGe83y9S
+          5B1IhfXQPxJiyFH9xKPPXIbGtAFfNEPpm9/W8BuBPwiTJERD65x+Pdw3VwxMeVWY
+          XO7fBtLx/ZLIObIN909sEfPgGLl4MGOVJCh2GOoUma+nqAlt0wd5MCuqiLEVRDPH
+          28WJyROZJqC0Jandjnu49uW5DXysNzpExlhuLA4KrkbTv2N/o+T4K4Tx/bvcG2Zn
+          BsrHlIOHFdD315biO8RQywcEnVSVP7Mms0v45tx1nLGt4ub07pxRhfca5NuC5ra2
+          gOvd2EMBr5QeKN+vysq+tVJ49P2gZN5qgcpd7udvsv72GpMOSvAAUMS759BBHwmu
+          4eENkeb0kntn1v5z6OGMMUq+xBE4pb9mMPFyb3OtLBrdVx8utxWPeGQgNGxr/YEo
+          1WdO9mDGmeDrs3xukrYK5HEWKmfqebllYCxbLjqliVgjfQgiTm6NWVOTdZ/ZAxeO
+          UxMTG8Cke5dAEuxzBXWm9xxyPHSZi0y4cF10hoU=
+          -----END CERTIFICATE-----
+          CERT
+          openssl cms -encrypt -binary -aes-256-gcm -in tm_profiles.csv.gz -outform DER -out v44-tm.cms recipient.crt
+          rm tm_profiles.csv.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pitchaudit-v44-tm-encrypted
+          path: ${{ runner.temp }}/v44-tm.cms
+          retention-days: 1
+          if-no-files-found: error
