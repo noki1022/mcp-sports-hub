@@ -1,0 +1,63 @@
+name: PitchAudit historical market research
+on:
+  push:
+    branches: [pitchaudit-engine]
+    paths: ['.github/workflows/pitchaudit-market-history-research.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b2ff342177da424a13b040936515eea7bf9cecac
+          persist-credentials: false
+      - name: Verify existing dataset and compare football probabilities
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import sys,json,math,statistics,collections,hashlib,tarfile,io
+          from datetime import datetime,timedelta,timezone
+          sys.path.insert(0,"ops")
+          from sports_result_to_review import release,asset_bytes
+          from sports_weight_learning import research,validate,prepare,metrics,clock
+          repo="noki1022/mcp-sports-hub"
+          tag="sports-data-lifecycle-20261215"
+          name="sports-lifecycle-49581786459-attempt-1.tar.gz"
+          a=next(a for a in release(repo,tag)["assets"] if a["name"]==name)
+          raw=asset_bytes(repo,a)
+          with tarfile.open(fileobj=io.BytesIO(raw),mode="r:gz") as tar:
+              def read(name):
+                  members=[m for m in tar.getmembers() if m.name=="lifecycle-output/"+name]
+                  if len(members)!=1 or not members[0].isfile() or members[0].size>40_000_000: raise ValueError("unsafe member")
+                  return tar.extractfile(members[0]).read()
+              manifest=json.loads(read("manifest.json"))
+              blobs={n:read(n) for n in ["dataset.jsonl","health.json","weight-research.json"]}
+              for n,b in blobs.items():
+                  if hashlib.sha256(b).hexdigest()!=manifest[n]: raise ValueError("manifest mismatch "+n)
+          all_rows=[json.loads(line) for line in blobs["dataset.jsonl"].splitlines() if line.strip()]
+          rows=[validate(r) for r in all_rows if r.get("sport")=="football"]
+          health=json.loads(blobs["health.json"])
+          if health.get("production_weights_modified") is not False or health.get("deleted_original_files")!=0: raise ValueError("unsafe provenance")
+          policy=json.load(open("config/sports_learning_policy.json"))
+          study=research(rows,policy)
+          print(json.dumps({"archive":name,"sha256":hashlib.sha256(raw).hexdigest(),"football_rows":len(rows),"health_status":health.get("status"),"health_errors":len(health.get("errors",[])),"first":min((r["kickoff"] for r in rows),default=None),"last":max((r["kickoff"] for r in rows),default=None),"research_groups":study["groups"],"production_weights_modified":False},ensure_ascii=False))
+          if not rows: raise SystemExit("NO_FOOTBALL_ROWS")
+          # Independent event-market keys, reject conflicting rows rather than choosing a winner.
+          by=collections.defaultdict(list)
+          for r in rows: by[(r["event_id"],r["market"])].append(r)
+          accepted=[]; conflicts=0
+          for vals in by.values():
+              if len({json.dumps(v,sort_keys=True) for v in vals})!=1:
+                  conflicts+=1;continue
+              accepted.append(vals[0])
+          for market in ["had","hhad","ttg"]:
+              rr=[r for r in accepted if r["market"]==market]
+              if not rr: continue
+              dates=collections.Counter(clock(r["kickoff"]).astimezone(timezone(timedelta(hours=8))).date().isoformat() for r in rr)
+              print(json.dumps({"market":market,"events":len(rr),"days":len(dates),"conflicting_keys":conflicts,"diagnostic_only":True,"fixed_weight_grid":{str(w):metrics(rr,w) for w in [0,.1,.2,.3]}},ensure_ascii=False))
+          PY
