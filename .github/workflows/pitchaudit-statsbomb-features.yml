@@ -1,0 +1,16 @@
+name: PitchAudit StatsBomb feature pilot
+on:
+  push:
+    branches: [pitchaudit-engine]
+    paths:
+      - 'pitchaudit/statsbomb_features.py'
+      - '.github/workflows/pitchaudit-statsbomb-features.yml'
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 pitchaudit/statsbomb_features.py
