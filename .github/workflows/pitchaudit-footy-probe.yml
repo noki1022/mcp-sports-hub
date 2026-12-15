@@ -1,0 +1,16 @@
+name: PitchAudit 11footy release audit
+on:
+  push:
+    branches: [pitchaudit-engine]
+    paths:
+      - 'pitchaudit/footy_release_probe.py'
+      - '.github/workflows/pitchaudit-footy-probe.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 pitchaudit/footy_release_probe.py
