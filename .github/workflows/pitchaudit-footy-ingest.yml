@@ -1,0 +1,16 @@
+name: PitchAudit 11footy ingest
+on:
+  push:
+    branches: [pitchaudit-engine]
+    paths:
+      - 'pitchaudit/footy_ingest.py'
+      - '.github/workflows/pitchaudit-footy-ingest.yml'
+permissions:
+  contents: read
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 pitchaudit/footy_ingest.py
