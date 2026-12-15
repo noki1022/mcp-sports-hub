@@ -1,0 +1,21 @@
+name: PitchAudit connectivity probe
+on:
+  push:
+    branches: [pitchaudit-engine]
+    paths:
+      - 'pitchaudit/network_probe.py'
+      - '.github/workflows/pitchaudit-network-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pitchaudit-network-probe
+  cancel-in-progress: true
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/pitchaudit-engine'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 pitchaudit/network_probe.py
