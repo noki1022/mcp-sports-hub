@@ -1,0 +1,31 @@
+name: PitchAudit ESPN freshness
+on:
+  push:
+    branches: [pitchaudit-engine]
+    paths: ['.github/workflows/pitchaudit-espn-freshness.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import urllib.request,json,datetime
+          now=datetime.datetime.now(datetime.timezone.utc)
+          base="https://site.api.espn.com/apis/site/v2/sports/soccer/"
+          dates=(now-datetime.timedelta(days=7)).strftime("%Y%m%d")+"-"+(now+datetime.timedelta(days=2)).strftime("%Y%m%d")
+          def get(p):
+              with urllib.request.urlopen(base+p,timeout=20) as r: return json.load(r)
+          for lg in ["eng.1","esp.1","ita.1","ger.1","fra.1","uefa.champions","eng.league_cup","esp.copa_del_rey"]:
+              try:
+                  events=get(lg+"/scoreboard?dates="+dates+"&limit=100")["events"]
+                  for state in ["post","in","pre"]:
+                      es=[e for e in events if e["status"]["type"]["state"]==state]
+                      if not es: continue
+                      e=sorted(es,key=lambda e:e["date"],reverse=state!="pre")[0]
+                      s=get(lg+"/summary?event="+e["id"])
+                      print(json.dumps(dict(league=lg,observed=now.isoformat(),date=e["date"],name=e["name"],state=state,rosters=len(s.get("rosters",[])),stats=bool(s.get("boxscore")),id=e["id"])))
+              except Exception as e: print(lg,type(e).__name__,str(e))
+          PY
