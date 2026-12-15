@@ -1,0 +1,75 @@
+name: PitchAudit V65 official public evidence capture
+on:
+  push:
+    branches: [pitchaudit/api-football-smoke-20261214]
+    paths: ['.github/workflows/pitchaudit-v65-dfl-profile-batch.yml']
+permissions:
+  contents: read
+jobs:
+  collect:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Bounded official public page retrieval
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          mkdir scoped
+          python3 - <<'PY'
+          import urllib.request,urllib.error,json,pathlib,hashlib,time,datetime
+          p=pathlib.Path('scoped')
+          urls=["https://www.bundesliga.com/en/player/joshua-kimmich","https://www.bundesliga.com/en/player/alphonso-davies","https://www.bundesliga.com/en/player/marco-friedl","https://www.bundesliga.com/en/player/ozan-kabak","https://www.bundesliga.com/en/player/julian-weigl","https://www.bundesliga.com/en/player/elvis-rexhbecaj","https://www.bundesliga.com/en/player/granit-xhaka","https://www.bundesliga.com/en/player/nico-schlotterbeck","https://www.bundesliga.com/en/player/erhan-masovic","https://www.bundesliga.com/en/player/mario-gotze","https://www.bundesliga.com/en/player/robin-koch","https://www.bundesliga.com/en/player/willian-pacho","https://www.bundesliga.com/en/player/maximilian-arnold","https://www.bundesliga.com/en/player/mitchell-weiser","https://www.bundesliga.com/en/player/alexander-nubel","https://www.bundesliga.com/en/player/jeffrey-gouweleeuw","https://www.bundesliga.com/en/player/robin-zentner","https://www.bundesliga.com/en/player/david-raum"]
+          rows=[]
+          for i,u in enumerate(urls):
+              try:
+                  req=urllib.request.Request(u,headers={'User-Agent':'PitchAudit private research archive'})
+                  with urllib.request.urlopen(req,timeout=12) as r:
+                      if not r.geturl().startswith('https://www.bundesliga.com/'):raise ValueError('unexpected redirect')
+                      b=r.read(8000001)
+                      if len(b)>8000000:raise ValueError('size limit')
+                      f=f'{i:03d}.html'
+                      (p/f).write_bytes(b)
+                      rows.append({'url':u,'final_url':r.geturl(),'file':f,'status':r.status,'sha256':hashlib.sha256(b).hexdigest(),'bytes':len(b),'retrieved_at':datetime.datetime.now(datetime.timezone.utc).isoformat()})
+              except urllib.error.HTTPError as e:
+                  rows.append({'url':u,'status':e.code})
+                  if e.code in (401,403,429):break
+              except Exception as e:
+                  rows.append({'url':u,'error':type(e).__name__})
+                  if sum('error' in x for x in rows)>=3:break
+              time.sleep(0.8)
+          (p/'manifest.json').write_text(json.dumps(rows,indent=2))
+          print('attempted',len(rows),'retrieved',sum('sha256' in r for r in rows))
+          PY
+          cat > recipient.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIDRzCCAi+gAwIBAgIUZyqOFWFdFk14WXZDX++8D94Vuw4wDQYJKoZIhvcNAQEL
+          BQAwMzExMC8GA1UEAwwoUGl0Y2hBdWRpdCBWNjQgcHJpdmF0ZSBldmlkZW5jZSB0
+          cmFuc2ZlcjAeFw0yNjEyMTUwMTE0MjdaFw0yNjEyMTgwMTE0MjdaMDMxMTAvBgNV
+          BAMMKFBpdGNoQXVkaXQgVjY0IHByaXZhdGUgZXZpZGVuY2UgdHJhbnNmZXIwggEi
+          MA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDPQgWvrbyXGS73j7HKRedxLqXn
+          Zl8+S+J7KO40HHweA+45oHO5DW+6E5lsPOu+odnQ3Ks8mRW5tTm7zQk/UlHrTwzw
+          wAp/2giKpphch6uwnD4JuIRJZnKSnJ+DBBSQ3NpJfEGhZ55xhQfSQoHoxH4vu+V2
+          VHdh0FOY8auKO9F5NGF8+DD6HLcYa0WHBXh7/+GBQrq7QWfDF6NXxnKGsWyTDkvd
+          kud0idXgvQeHVBk3Eqf+8M3jNLeEGnZ2feAQgV1jdC9orFU0ncodbYxZDvdcbLna
+          fPrHrhvhT1b6NQTpmwwVJQ1EgSbPcSrsqAQlxsLRjqqwRN4ojSWfuefddyL9AgMB
+          AAGjUzBRMB0GA1UdDgQWBBT4tTrDwDFIgFBuLT22WvOsqlfjGTAfBgNVHSMEGDAW
+          gBT4tTrDwDFIgFBuLT22WvOsqlfjGTAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3
+          DQEBCwUAA4IBAQB8/t/PcYKvFt43c/ADwgP4E3d8aLsQ4b2g2RDyTG7so/aupFoH
+          7yKy5XQVBRfOtbWpAaOgzy4NBKpcD7GLs3xLk8CS5XjyU3U5pJLzcnWwbqGU+Gw2
+          gdiJAJYhH8+pJv9rp56kW+xbg+hDjMrTilu6ZvW2SL+vAwVwwygT/8dGHUehd9zH
+          gqXznE9R8nmzfpIBwc0Ed146jez0xYTGUxfNYcBwYjbsEzWV8qce8LhqRmnxaw8S
+          /KBoNVx3NOrUPb/AdglW8JX8BmBk818JiIvz8vqipftac/SBex/b5BArYcjuPPWB
+          8MUAT4sSUCPy9RBU+5RoiM5lbIDcZwXu8QeR
+          -----END CERTIFICATE-----
+          CERT
+          tar -C scoped -czf scoped.tar.gz .
+          openssl cms -encrypt -binary -aes-256-gcm -in scoped.tar.gz -outform DER -out v65.cms recipient.pem
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pitchaudit-v65-official-evidence-encrypted
+          path: ${{ runner.temp }}/v65.cms
+          retention-days: 1
+          if-no-files-found: error
