@@ -1,0 +1,75 @@
+name: PitchAudit production paired audit
+on:
+  push:
+    branches: [pitchaudit-engine]
+    paths: ['.github/workflows/pitchaudit-production-paired-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paired:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b2ff342177da424a13b040936515eea7bf9cecac
+          persist-credentials: false
+      - name: Read immutable production evidence and score paired probabilities
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import sys,json,math,statistics,collections
+          import io,zipfile,hashlib,subprocess
+          sys.path.insert(0,"ops")
+          from sports_result_to_review import release,asset_bytes
+          from sports_learning_dataset import build
+          repo="noki1022/mcp-sports-hub"
+          assets=[]; snapshots={}; counts=collections.Counter(); total=0
+          for day in ["20261213","20261214","20261215"]:
+              for prefix in ["football-007-raw","sport-pregame-final-football","sport-verified-review-football"]:
+                  doc=release(repo,prefix+"-"+day)
+                  if doc is None:
+                      counts["missing_release"]+=1
+                      continue
+                  for a in doc["assets"]:
+                      n=a["name"]
+                      wanted=(prefix=="football-007-raw" and n.startswith("football-007-candidates-") and n.endswith(".json")) or (prefix=="sport-pregame-final-football" and n.endswith(".final.json")) or (prefix=="sport-verified-review-football" and n.endswith(".review.json"))
+                      if wanted:
+                          try:
+                              d=json.loads(asset_bytes(repo,a))
+                              if prefix=="sport-verified-review-football" and "result_evidence" not in d:
+                                  counts["no_result_evidence"]+=1
+                                  continue
+                              assets.append({"id":a["id"],"created_at":a["created_at"],"document":d})
+                              counts[prefix]+=1
+                          except (ValueError,KeyError,subprocess.SubprocessError):
+                              counts["asset_read_failed"]+=1
+                      elif prefix=="football-007-raw" and n.endswith(".zip") and n.startswith(prefix+"-"+day+"-run-"):
+                          try:
+                              if not 0<a["size"]<=4_000_000 or total+a["size"]>50_000_000:
+                                  raise ValueError("bound")
+                              total+=a["size"]
+                              raw=asset_bytes(repo,a)
+                              with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                                  info=z.getinfo("football-output/football_007_snapshot.json")
+                                  if info.file_size>4_000_000: raise ValueError("bound")
+                                  data=z.read(info)
+                              d=json.loads(data)
+                              snapshots[hashlib.sha256(data).hexdigest()]=d
+                              counts["raw_snapshot"]+=1
+                          except (ValueError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError):
+                              counts["snapshot_read_failed"]+=1
+          rows,audit=build(assets,snapshots)
+          rows=[r for r in rows if r["sport"]=="football"]
+          print(json.dumps({"reads":dict(counts),"candidate_records":audit["candidate_records_with_pretip_publication"],"final_files":audit["final_files"],"review_files":audit["review_files"],"admitted":len(rows),"quarantine":audit["quarantine_reasons"]},ensure_ascii=False))
+          for market in ["had","hhad","ttg"]:
+              rr=[r for r in rows if r["market"]==market]
+              if not rr: continue
+              metrics={}
+              for key in ["probabilities","market_probabilities"]:
+                  metrics[key]={"top1":statistics.mean(max(range(len(r[key])),key=r[key].__getitem__)==r["outcome"] for r in rr),"log_loss":statistics.mean(-math.log(max(1e-12,r[key][r["outcome"]])) for r in rr),"brier":statistics.mean(sum((p-(i==r["outcome"]))**2 for i,p in enumerate(r[key])) for r in rr)}
+              print(json.dumps({"market":market,"n":len(rr),"metrics":metrics}))
+          if not rows: raise SystemExit("NO_ADMITTED_FOOTBALL_ROWS")
+          PY
