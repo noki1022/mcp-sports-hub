@@ -1,0 +1,17 @@
+name: PitchAudit collector test
+on:
+  push:
+    branches: [pitchaudit-engine]
+    paths:
+      - 'pitchaudit/collector.py'
+      - 'pitchaudit/test_collector.py'
+      - '.github/workflows/pitchaudit-collector-test.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 pitchaudit/test_collector.py
