@@ -1,0 +1,1777 @@
+{
+  "target_display_date": "2026-12-22",
+  "generated_at_utc": "2026-12-21T08:00:19.956025+00:00",
+  "review_moneyline_skipped_archives": [],
+  "games": [
+    {
+      "game_id": "728447",
+      "nba_game_id": "401910159",
+      "display_date": "2026-12-22",
+      "display_clock": "08:00",
+      "home_team": "夏洛特黄蜂",
+      "away_team": "费城76人",
+      "model_status": "OK",
+      "model_probability": {
+        "home": 0.4834396659144371,
+        "away": 0.5165603340855629
+      },
+      "model_probability_raw": {
+        "home": 0.4352671742259859
+      },
+      "model_calibration_evidence": {
+        "status": "AUDITED",
+        "odds_as_features": false,
+        "modifies_probability": false,
+        "sample_n": 240,
+        "nearest_knot_n": 53,
+        "nearby_5pp_samples": 53,
+        "outside_training_range": false,
+        "calibration_shift_pp": 0.33,
+        "warnings": [
+          "ISOTONIC_LT_1000_TOTAL_SAMPLES_OVERFIT_RISK"
+        ]
+      },
+      "margin_sigma": 14.658817351163167,
+      "total_sigma": 18.079795150239615,
+      "model_version": "nba-independent-v4-gaussian-active-isotonic-shadow",
+      "review_moneyline": {
+        "version": "team-margin-residual-v1",
+        "home_games": 15,
+        "away_games": 15,
+        "delta_points": 1.7804197628683314,
+        "moneyline_margin": -0.6086711863378134,
+        "base_home_probability": 0.4352671742259859
+      },
+      "margin_mean_home_minus_away": -2.389090949206145,
+      "total_mean": 212.42860093926018,
+      "prediction_intervals": {
+        "margin_home_minus_away": {
+          "50": {
+            "low": -12.276312999687853,
+            "high": 7.498131101275562
+          },
+          "80": {
+            "low": -21.175121339932545,
+            "high": 16.396939441520253
+          },
+          "95": {
+            "low": -31.119844946884964,
+            "high": 26.34166304847267
+          }
+        },
+        "total": {
+          "50": {
+            "low": 200.23396442832384,
+            "high": 224.6232374501965
+          },
+          "80": {
+            "low": 189.25841107919223,
+            "high": 235.59879079932813
+          },
+          "95": {
+            "low": 176.99285367901183,
+            "high": 247.86434819950853
+          }
+        }
+      },
+      "data_quality": {
+        "home_recent_games": 5,
+        "away_recent_games": 5,
+        "h2h_games": 5,
+        "max_feature_source_date": "2026-12-19",
+        "quality": "PASS"
+      },
+      "markets": {
+        "full_spread": {
+          "market": "full_spread",
+          "line": -2.0,
+          "p_side1": 0.4894120649842406,
+          "p_side2": 0.5105879350157594,
+          "settlement": {
+            "full_win": 0.47581806143452954,
+            "half_win": 0.0,
+            "push": 0.02720031900089621,
+            "half_loss": 0.0,
+            "full_loss": 0.4969816195645743
+          },
+          "direction_verified": false,
+          "calibration": {
+            "out_of_sample": true,
+            "model_version": "nba-independent-v4-gaussian-active-isotonic-shadow",
+            "calibrated_through": "2026-12-14",
+            "sample": 240
+          }
+        },
+        "full_total": {
+          "market": "full_total",
+          "line": 213.0,
+          "p_side1": 0.4873938117123295,
+          "p_side2": 0.5126061882876705,
+          "settlement": {
+            "full_win": 0.4763727216910092,
+            "half_win": 0.0,
+            "push": 0.022051816317499306,
+            "half_loss": 0.0,
+            "full_loss": 0.5015754619914915
+          },
+          "direction_verified": false,
+          "calibration": {
+            "out_of_sample": true,
+            "model_version": "nba-independent-v4-gaussian-active-isotonic-shadow",
+            "calibrated_through": "2026-12-14",
+            "sample": 240
+          }
+        }
+      },
+      "gate_reasons": [
+        "INDEPENDENT_MODEL_MISSING"
+      ],
+      "pregame_context": {
+        "fatigue": {
+          "home_rest_days": 2,
+          "away_rest_days": 4,
+          "home_b2b": false,
+          "away_b2b": false,
+          "both_b2b": false,
+          "home_games_previous_4d": 2,
+          "away_games_previous_4d": 0,
+          "minutes_and_travel_adjusted": false
+        },
+        "h2h_recency": {
+          "observed_games": 5,
+          "effective_games": 2.737,
+          "half_life_days": 365.0,
+          "adjusted_margin": 1.106,
+          "adjusted_total_offset": -0.396,
+          "roster_similarity_verified": false
+        },
+        "candidate_features": [
+          0.0,
+          0.0,
+          0.0,
+          2.0,
+          0.0,
+          2.0,
+          4.0,
+          2.737228088466156,
+          1.1062958157302833,
+          -0.3964606926821108
+        ],
+        "feature_names": [
+          "home_b2b",
+          "away_b2b",
+          "both_b2b",
+          "home_games_previous_4d",
+          "away_games_previous_4d",
+          "home_rest_days",
+          "away_rest_days",
+          "h2h_effective_games",
+          "h2h_recent_margin",
+          "h2h_recent_total_offset"
+        ],
+        "used_in_production_probability": false,
+        "validation": "PENDING_CHRONOLOGICAL_BACKTEST"
+      },
+      "injury_context": {
+        "game_id": "728447",
+        "matchup_key": "PHI@CHA",
+        "source_report_et_date": null,
+        "source_captured_at_utc": null,
+        "home": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "away": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "source_date_matches_tip": false,
+        "capture_before_tip_verified": false,
+        "parsed_player_ambiguity": false,
+        "quality": "UNKNOWN_OR_UNSUBMITTED",
+        "player_adjustment": "DISABLED_NOT_BACKTESTED",
+        "independent_model_probability_adjusted": false
+      },
+      "injury_adjustment": {
+        "status": "PENDING_OFFICIAL_INJURY",
+        "adjusted": false,
+        "validation": "NOT_VERIFIED",
+        "players": [],
+        "margin_delta": 0.0,
+        "total_delta": 0.0
+      },
+      "recommendation": "NO_BET"
+    },
+    {
+      "game_id": "728448",
+      "nba_game_id": "401910161",
+      "display_date": "2026-12-22",
+      "display_clock": "08:00",
+      "home_team": "奥兰多魔术",
+      "away_team": "萨克拉门托国王",
+      "model_status": "PARTIAL",
+      "model_probability": {
+        "home": 0.7857061307143378,
+        "away": 0.2142938692856622
+      },
+      "model_probability_raw": {
+        "home": 0.7758500746886499
+      },
+      "model_calibration_evidence": {
+        "status": "AUDITED",
+        "odds_as_features": false,
+        "modifies_probability": false,
+        "sample_n": 240,
+        "nearest_knot_n": 3,
+        "nearby_5pp_samples": 102,
+        "outside_training_range": false,
+        "calibration_shift_pp": -10.92,
+        "warnings": [
+          "ISOTONIC_LT_1000_TOTAL_SAMPLES_OVERFIT_RISK",
+          "NEAREST_KNOT_LT_20_SAMPLES"
+        ]
+      },
+      "margin_sigma": 14.658817351163167,
+      "total_sigma": 18.079795150239615,
+      "model_version": "nba-independent-v4-gaussian-active-isotonic-shadow",
+      "review_moneyline": {
+        "version": "team-margin-residual-v1",
+        "home_games": 17,
+        "away_games": 16,
+        "delta_points": 0.48899126692882017,
+        "moneyline_margin": 11.604075845376636,
+        "base_home_probability": 0.7758500746886499
+      },
+      "margin_mean_home_minus_away": 11.115084578447817,
+      "total_mean": 218.48179288203733,
+      "prediction_intervals": {
+        "margin_home_minus_away": {
+          "50": {
+            "low": 1.22786252796611,
+            "high": 21.002306628929524
+          },
+          "80": {
+            "low": -7.670945812278582,
+            "high": 29.901114969174216
+          },
+          "95": {
+            "low": -17.615669419231,
+            "high": 39.84583857612664
+          }
+        },
+        "total": {
+          "50": {
+            "low": 206.287156371101,
+            "high": 230.67642939297366
+          },
+          "80": {
+            "low": 195.31160302196935,
+            "high": 241.6519827421053
+          },
+          "95": {
+            "low": 183.046045621789,
+            "high": 253.91754014228565
+          }
+        }
+      },
+      "data_quality": {
+        "home_recent_games": 5,
+        "away_recent_games": 5,
+        "h2h_games": 5,
+        "max_feature_source_date": "2026-12-19",
+        "quality": "PASS"
+      },
+      "markets": {},
+      "gate_reasons": [
+        "INDEPENDENT_MODEL_MISSING"
+      ],
+      "pregame_context": {
+        "fatigue": {
+          "home_rest_days": 2,
+          "away_rest_days": 3,
+          "home_b2b": false,
+          "away_b2b": false,
+          "both_b2b": false,
+          "home_games_previous_4d": 2,
+          "away_games_previous_4d": 1,
+          "minutes_and_travel_adjusted": false
+        },
+        "h2h_recency": {
+          "observed_games": 5,
+          "effective_games": 2.653,
+          "half_life_days": 365.0,
+          "adjusted_margin": 5.715,
+          "adjusted_total_offset": -1.098,
+          "roster_similarity_verified": false
+        },
+        "candidate_features": [
+          0.0,
+          0.0,
+          0.0,
+          2.0,
+          1.0,
+          2.0,
+          3.0,
+          2.6532053203498527,
+          5.715038032716955,
+          -1.097615037175745
+        ],
+        "feature_names": [
+          "home_b2b",
+          "away_b2b",
+          "both_b2b",
+          "home_games_previous_4d",
+          "away_games_previous_4d",
+          "home_rest_days",
+          "away_rest_days",
+          "h2h_effective_games",
+          "h2h_recent_margin",
+          "h2h_recent_total_offset"
+        ],
+        "used_in_production_probability": false,
+        "validation": "PENDING_CHRONOLOGICAL_BACKTEST"
+      },
+      "injury_context": {
+        "game_id": "728448",
+        "matchup_key": "SAC@ORL",
+        "source_report_et_date": null,
+        "source_captured_at_utc": null,
+        "home": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "away": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "source_date_matches_tip": false,
+        "capture_before_tip_verified": false,
+        "parsed_player_ambiguity": false,
+        "quality": "UNKNOWN_OR_UNSUBMITTED",
+        "player_adjustment": "DISABLED_NOT_BACKTESTED",
+        "independent_model_probability_adjusted": false
+      },
+      "injury_adjustment": {
+        "status": "PENDING_OFFICIAL_INJURY",
+        "adjusted": false,
+        "validation": "NOT_VERIFIED",
+        "players": [],
+        "margin_delta": 0.0,
+        "total_delta": 0.0
+      },
+      "recommendation": "NO_BET"
+    },
+    {
+      "game_id": "728449",
+      "nba_game_id": "401910160",
+      "display_date": "2026-12-22",
+      "display_clock": "08:00",
+      "home_team": "克里夫兰骑士",
+      "away_team": "纽约尼克斯",
+      "model_status": "OK",
+      "model_probability": {
+        "home": 0.4383892003266314,
+        "away": 0.5616107996733686
+      },
+      "model_probability_raw": {
+        "home": 0.4576158600483416
+      },
+      "model_calibration_evidence": {
+        "status": "AUDITED",
+        "odds_as_features": false,
+        "modifies_probability": false,
+        "sample_n": 240,
+        "nearest_knot_n": 4,
+        "nearby_5pp_samples": 87,
+        "outside_training_range": false,
+        "calibration_shift_pp": 0.2,
+        "warnings": [
+          "ISOTONIC_LT_1000_TOTAL_SAMPLES_OVERFIT_RISK",
+          "NEAREST_KNOT_LT_20_SAMPLES"
+        ]
+      },
+      "margin_sigma": 14.658817351163167,
+      "total_sigma": 18.079795150239615,
+      "model_version": "nba-independent-v4-gaussian-active-isotonic-shadow",
+      "review_moneyline": {
+        "version": "team-margin-residual-v1",
+        "home_games": 19,
+        "away_games": 17,
+        "delta_points": -0.7126017583388355,
+        "moneyline_margin": -2.272914690556145,
+        "base_home_probability": 0.4576158600483416
+      },
+      "margin_mean_home_minus_away": -1.5603129322173093,
+      "total_mean": 220.89140435817814,
+      "prediction_intervals": {
+        "margin_home_minus_away": {
+          "50": {
+            "low": -11.447534982699016,
+            "high": 8.326909118264398
+          },
+          "80": {
+            "low": -20.34634332294371,
+            "high": 17.225717458509088
+          },
+          "95": {
+            "low": -30.291066929896125,
+            "high": 27.17044106546151
+          }
+        },
+        "total": {
+          "50": {
+            "low": 208.6967678472418,
+            "high": 233.08604086911447
+          },
+          "80": {
+            "low": 197.72121449811016,
+            "high": 244.0615942182461
+          },
+          "95": {
+            "low": 185.45565709792982,
+            "high": 256.32715161842646
+          }
+        }
+      },
+      "data_quality": {
+        "home_recent_games": 5,
+        "away_recent_games": 5,
+        "h2h_games": 5,
+        "max_feature_source_date": "2026-12-18",
+        "quality": "PASS"
+      },
+      "markets": {
+        "full_spread": {
+          "market": "full_spread",
+          "line": 2.5,
+          "p_side1": 0.39089475365918636,
+          "p_side2": 0.6091052463408136,
+          "settlement": {
+            "full_win": 0.39089475365918647,
+            "half_win": 0.0,
+            "push": 0.0,
+            "half_loss": 0.0,
+            "full_loss": 0.6091052463408135
+          },
+          "direction_verified": false,
+          "calibration": {
+            "out_of_sample": true,
+            "model_version": "nba-independent-v4-gaussian-active-isotonic-shadow",
+            "calibrated_through": "2026-12-14",
+            "sample": 240
+          }
+        },
+        "full_total": {
+          "market": "full_total",
+          "line": 219.5,
+          "p_side1": 0.5306719501448446,
+          "p_side2": 0.4693280498551554,
+          "settlement": {
+            "full_win": 0.5306719501448447,
+            "half_win": 0.0,
+            "push": 0.0,
+            "half_loss": 0.0,
+            "full_loss": 0.46932804985515536
+          },
+          "direction_verified": false,
+          "calibration": {
+            "out_of_sample": true,
+            "model_version": "nba-independent-v4-gaussian-active-isotonic-shadow",
+            "calibrated_through": "2026-12-14",
+            "sample": 240
+          }
+        }
+      },
+      "gate_reasons": [
+        "INDEPENDENT_MODEL_MISSING"
+      ],
+      "pregame_context": {
+        "fatigue": {
+          "home_rest_days": 3,
+          "away_rest_days": 3,
+          "home_b2b": false,
+          "away_b2b": false,
+          "both_b2b": false,
+          "home_games_previous_4d": 1,
+          "away_games_previous_4d": 1,
+          "minutes_and_travel_adjusted": false
+        },
+        "h2h_recency": {
+          "observed_games": 5,
+          "effective_games": 3.861,
+          "half_life_days": 365.0,
+          "adjusted_margin": -1.603,
+          "adjusted_total_offset": -2.479,
+          "roster_similarity_verified": false
+        },
+        "candidate_features": [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          3.0,
+          3.0,
+          3.8606779858674543,
+          -1.6029460080066154,
+          -2.479406864455857
+        ],
+        "feature_names": [
+          "home_b2b",
+          "away_b2b",
+          "both_b2b",
+          "home_games_previous_4d",
+          "away_games_previous_4d",
+          "home_rest_days",
+          "away_rest_days",
+          "h2h_effective_games",
+          "h2h_recent_margin",
+          "h2h_recent_total_offset"
+        ],
+        "used_in_production_probability": false,
+        "validation": "PENDING_CHRONOLOGICAL_BACKTEST"
+      },
+      "injury_context": {
+        "game_id": "728449",
+        "matchup_key": "NYK@CLE",
+        "source_report_et_date": null,
+        "source_captured_at_utc": null,
+        "home": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "away": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "source_date_matches_tip": false,
+        "capture_before_tip_verified": false,
+        "parsed_player_ambiguity": false,
+        "quality": "UNKNOWN_OR_UNSUBMITTED",
+        "player_adjustment": "DISABLED_NOT_BACKTESTED",
+        "independent_model_probability_adjusted": false
+      },
+      "injury_adjustment": {
+        "status": "PENDING_OFFICIAL_INJURY",
+        "adjusted": false,
+        "validation": "NOT_VERIFIED",
+        "players": [],
+        "margin_delta": 0.0,
+        "total_delta": 0.0
+      },
+      "recommendation": "NO_BET"
+    },
+    {
+      "game_id": "728450",
+      "nba_game_id": "401910163",
+      "display_date": "2026-12-22",
+      "display_clock": "08:30",
+      "home_team": "迈阿密热火",
+      "away_team": "芝加哥公牛",
+      "model_status": "OK",
+      "model_probability": {
+        "home": 0.7109754308793218,
+        "away": 0.2890245691206782
+      },
+      "model_probability_raw": {
+        "home": 0.7315147680619482
+      },
+      "model_calibration_evidence": {
+        "status": "AUDITED",
+        "odds_as_features": false,
+        "modifies_probability": false,
+        "sample_n": 240,
+        "nearest_knot_n": 18,
+        "nearby_5pp_samples": 78,
+        "outside_training_range": false,
+        "calibration_shift_pp": -9.35,
+        "warnings": [
+          "ISOTONIC_LT_1000_TOTAL_SAMPLES_OVERFIT_RISK",
+          "NEAREST_KNOT_LT_20_SAMPLES"
+        ]
+      },
+      "margin_sigma": 14.658817351163167,
+      "total_sigma": 18.079795150239615,
+      "model_version": "nba-independent-v4-gaussian-active-isotonic-shadow",
+      "review_moneyline": {
+        "version": "team-margin-residual-v1",
+        "home_games": 16,
+        "away_games": 18,
+        "delta_points": -0.896593643226858,
+        "moneyline_margin": 8.15377037375089,
+        "base_home_probability": 0.7315147680619482
+      },
+      "margin_mean_home_minus_away": 9.050364016977749,
+      "total_mean": 228.2587910027756,
+      "prediction_intervals": {
+        "margin_home_minus_away": {
+          "50": {
+            "low": -0.8368580335039582,
+            "high": 18.937586067459456
+          },
+          "80": {
+            "low": -9.73566637374865,
+            "high": 27.836394407704148
+          },
+          "95": {
+            "low": -19.68038998070107,
+            "high": 37.78111801465657
+          }
+        },
+        "total": {
+          "50": {
+            "low": 216.06415449183928,
+            "high": 240.45342751371194
+          },
+          "80": {
+            "low": 205.08860114270766,
+            "high": 251.42898086284356
+          },
+          "95": {
+            "low": 192.82304374252726,
+            "high": 263.69453826302396
+          }
+        }
+      },
+      "data_quality": {
+        "home_recent_games": 5,
+        "away_recent_games": 5,
+        "h2h_games": 5,
+        "max_feature_source_date": "2026-12-19",
+        "quality": "PASS"
+      },
+      "markets": {
+        "full_spread": {
+          "market": "full_spread",
+          "line": 8.0,
+          "p_side1": 0.528561398015421,
+          "p_side2": 0.471438601984579,
+          "settlement": {
+            "full_win": 0.5149747348713308,
+            "half_win": 0.0,
+            "push": 0.027140163417863017,
+            "half_loss": 0.0,
+            "full_loss": 0.4578851017108062
+          },
+          "direction_verified": false,
+          "calibration": {
+            "out_of_sample": true,
+            "model_version": "nba-independent-v4-gaussian-active-isotonic-shadow",
+            "calibrated_through": "2026-12-14",
+            "sample": 240
+          }
+        },
+        "full_total": {
+          "market": "full_total",
+          "line": 234.5,
+          "p_side1": 0.36497068486500317,
+          "p_side2": 0.6350293151349968,
+          "settlement": {
+            "full_win": 0.36497068486500317,
+            "half_win": 0.0,
+            "push": 0.0,
+            "half_loss": 0.0,
+            "full_loss": 0.6350293151349968
+          },
+          "direction_verified": false,
+          "calibration": {
+            "out_of_sample": true,
+            "model_version": "nba-independent-v4-gaussian-active-isotonic-shadow",
+            "calibrated_through": "2026-12-14",
+            "sample": 240
+          }
+        }
+      },
+      "gate_reasons": [
+        "INDEPENDENT_MODEL_MISSING"
+      ],
+      "pregame_context": {
+        "fatigue": {
+          "home_rest_days": 3,
+          "away_rest_days": 2,
+          "home_b2b": false,
+          "away_b2b": false,
+          "both_b2b": false,
+          "home_games_previous_4d": 1,
+          "away_games_previous_4d": 2,
+          "minutes_and_travel_adjusted": false
+        },
+        "h2h_recency": {
+          "observed_games": 5,
+          "effective_games": 3.074,
+          "half_life_days": 365.0,
+          "adjusted_margin": 5.323,
+          "adjusted_total_offset": 5.369,
+          "roster_similarity_verified": false
+        },
+        "candidate_features": [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          2.0,
+          3.0736988926497104,
+          5.322523872479946,
+          5.368514133321375
+        ],
+        "feature_names": [
+          "home_b2b",
+          "away_b2b",
+          "both_b2b",
+          "home_games_previous_4d",
+          "away_games_previous_4d",
+          "home_rest_days",
+          "away_rest_days",
+          "h2h_effective_games",
+          "h2h_recent_margin",
+          "h2h_recent_total_offset"
+        ],
+        "used_in_production_probability": false,
+        "validation": "PENDING_CHRONOLOGICAL_BACKTEST"
+      },
+      "injury_context": {
+        "game_id": "728450",
+        "matchup_key": "CHI@MIA",
+        "source_report_et_date": null,
+        "source_captured_at_utc": null,
+        "home": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "away": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "source_date_matches_tip": false,
+        "capture_before_tip_verified": false,
+        "parsed_player_ambiguity": false,
+        "quality": "UNKNOWN_OR_UNSUBMITTED",
+        "player_adjustment": "DISABLED_NOT_BACKTESTED",
+        "independent_model_probability_adjusted": false
+      },
+      "injury_adjustment": {
+        "status": "PENDING_OFFICIAL_INJURY",
+        "adjusted": false,
+        "validation": "NOT_VERIFIED",
+        "players": [],
+        "margin_delta": 0.0,
+        "total_delta": 0.0
+      },
+      "recommendation": "NO_BET"
+    },
+    {
+      "game_id": "728451",
+      "nba_game_id": "401910162",
+      "display_date": "2026-12-22",
+      "display_clock": "08:30",
+      "home_team": "布鲁克林篮网",
+      "away_team": "波特兰开拓者",
+      "model_status": "PARTIAL",
+      "model_probability": {
+        "home": 0.4437670888626423,
+        "away": 0.5562329111373576
+      },
+      "model_probability_raw": {
+        "home": 0.3963471081627032
+      },
+      "model_calibration_evidence": {
+        "status": "AUDITED",
+        "odds_as_features": false,
+        "modifies_probability": false,
+        "sample_n": 240,
+        "nearest_knot_n": 53,
+        "nearby_5pp_samples": 53,
+        "outside_training_range": false,
+        "calibration_shift_pp": 0.49,
+        "warnings": [
+          "ISOTONIC_LT_1000_TOTAL_SAMPLES_OVERFIT_RISK"
+        ]
+      },
+      "margin_sigma": 14.658817351163167,
+      "total_sigma": 18.079795150239615,
+      "model_version": "nba-independent-v4-gaussian-active-isotonic-shadow",
+      "review_moneyline": {
+        "version": "team-margin-residual-v1",
+        "home_games": 18,
+        "away_games": 18,
+        "delta_points": 1.779413489154802,
+        "moneyline_margin": -2.0731237613121305,
+        "base_home_probability": 0.3963471081627032
+      },
+      "margin_mean_home_minus_away": -3.8525372504669324,
+      "total_mean": 223.38169963555814,
+      "prediction_intervals": {
+        "margin_home_minus_away": {
+          "50": {
+            "low": -13.73975930094864,
+            "high": 6.034684800014775
+          },
+          "80": {
+            "low": -22.638567641193333,
+            "high": 14.933493140259467
+          },
+          "95": {
+            "low": -32.58329124814575,
+            "high": 24.878216747211887
+          }
+        },
+        "total": {
+          "50": {
+            "low": 211.1870631246218,
+            "high": 235.57633614649447
+          },
+          "80": {
+            "low": 200.21150977549019,
+            "high": 246.55188949562609
+          },
+          "95": {
+            "low": 187.9459523753098,
+            "high": 258.8174468958065
+          }
+        }
+      },
+      "data_quality": {
+        "home_recent_games": 5,
+        "away_recent_games": 5,
+        "h2h_games": 5,
+        "max_feature_source_date": "2026-12-19",
+        "quality": "PASS"
+      },
+      "markets": {},
+      "gate_reasons": [
+        "INDEPENDENT_MODEL_MISSING"
+      ],
+      "pregame_context": {
+        "fatigue": {
+          "home_rest_days": 3,
+          "away_rest_days": 2,
+          "home_b2b": false,
+          "away_b2b": false,
+          "both_b2b": false,
+          "home_games_previous_4d": 1,
+          "away_games_previous_4d": 1,
+          "minutes_and_travel_adjusted": false
+        },
+        "h2h_recency": {
+          "observed_games": 5,
+          "effective_games": 1.857,
+          "half_life_days": 365.0,
+          "adjusted_margin": -4.799,
+          "adjusted_total_offset": -0.283,
+          "roster_similarity_verified": false
+        },
+        "candidate_features": [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          3.0,
+          2.0,
+          1.8574942408788921,
+          -4.799164073539136,
+          -0.28317206846139115
+        ],
+        "feature_names": [
+          "home_b2b",
+          "away_b2b",
+          "both_b2b",
+          "home_games_previous_4d",
+          "away_games_previous_4d",
+          "home_rest_days",
+          "away_rest_days",
+          "h2h_effective_games",
+          "h2h_recent_margin",
+          "h2h_recent_total_offset"
+        ],
+        "used_in_production_probability": false,
+        "validation": "PENDING_CHRONOLOGICAL_BACKTEST"
+      },
+      "injury_context": {
+        "game_id": "728451",
+        "matchup_key": "POR@BKN",
+        "source_report_et_date": null,
+        "source_captured_at_utc": null,
+        "home": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "away": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "source_date_matches_tip": false,
+        "capture_before_tip_verified": false,
+        "parsed_player_ambiguity": false,
+        "quality": "UNKNOWN_OR_UNSUBMITTED",
+        "player_adjustment": "DISABLED_NOT_BACKTESTED",
+        "independent_model_probability_adjusted": false
+      },
+      "injury_adjustment": {
+        "status": "PENDING_OFFICIAL_INJURY",
+        "adjusted": false,
+        "validation": "NOT_VERIFIED",
+        "players": [],
+        "margin_delta": 0.0,
+        "total_delta": 0.0
+      },
+      "recommendation": "NO_BET"
+    },
+    {
+      "game_id": "729040",
+      "nba_game_id": "401910165",
+      "display_date": "2026-12-22",
+      "display_clock": "09:00",
+      "home_team": "新奥尔良鹈鹕",
+      "away_team": "孟菲斯灰熊",
+      "model_status": "PARTIAL",
+      "model_probability": {
+        "home": 0.3208227563113812,
+        "away": 0.6791772436886188
+      },
+      "model_probability_raw": {
+        "home": 0.3812215687483866
+      },
+      "model_calibration_evidence": {
+        "status": "AUDITED",
+        "odds_as_features": false,
+        "modifies_probability": false,
+        "sample_n": 240,
+        "nearest_knot_n": 53,
+        "nearby_5pp_samples": 53,
+        "outside_training_range": false,
+        "calibration_shift_pp": 0.51,
+        "warnings": [
+          "ISOTONIC_LT_1000_TOTAL_SAMPLES_OVERFIT_RISK"
+        ]
+      },
+      "margin_sigma": 14.658817351163167,
+      "total_sigma": 18.079795150239615,
+      "model_version": "nba-independent-v4-gaussian-active-isotonic-shadow",
+      "review_moneyline": {
+        "version": "team-margin-residual-v1",
+        "home_games": 19,
+        "away_games": 19,
+        "delta_points": -2.3912233025029694,
+        "moneyline_margin": -6.822203799974703,
+        "base_home_probability": 0.3812215687483866
+      },
+      "margin_mean_home_minus_away": -4.430980497471735,
+      "total_mean": 231.6313812290051,
+      "prediction_intervals": {
+        "margin_home_minus_away": {
+          "50": {
+            "low": -14.318202547953442,
+            "high": 5.456241553009972
+          },
+          "80": {
+            "low": -23.217010888198132,
+            "high": 14.355049893254664
+          },
+          "95": {
+            "low": -33.161734495150554,
+            "high": 24.29977350020708
+          }
+        },
+        "total": {
+          "50": {
+            "low": 219.43674471806875,
+            "high": 243.82601773994142
+          },
+          "80": {
+            "low": 208.46119136893714,
+            "high": 254.80157108907304
+          },
+          "95": {
+            "low": 196.19563396875674,
+            "high": 267.06712848925343
+          }
+        }
+      },
+      "data_quality": {
+        "home_recent_games": 5,
+        "away_recent_games": 5,
+        "h2h_games": 5,
+        "max_feature_source_date": "2026-12-18",
+        "quality": "PASS"
+      },
+      "markets": {},
+      "gate_reasons": [
+        "INDEPENDENT_MODEL_MISSING"
+      ],
+      "pregame_context": {
+        "fatigue": {
+          "home_rest_days": 3,
+          "away_rest_days": 3,
+          "home_b2b": false,
+          "away_b2b": false,
+          "both_b2b": false,
+          "home_games_previous_4d": 1,
+          "away_games_previous_4d": 1,
+          "minutes_and_travel_adjusted": false
+        },
+        "h2h_recency": {
+          "observed_games": 5,
+          "effective_games": 3.384,
+          "half_life_days": 365.0,
+          "adjusted_margin": -2.715,
+          "adjusted_total_offset": 11.815,
+          "roster_similarity_verified": false
+        },
+        "candidate_features": [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          3.0,
+          3.0,
+          3.3837065418260637,
+          -2.7149944458109445,
+          11.814895694095128
+        ],
+        "feature_names": [
+          "home_b2b",
+          "away_b2b",
+          "both_b2b",
+          "home_games_previous_4d",
+          "away_games_previous_4d",
+          "home_rest_days",
+          "away_rest_days",
+          "h2h_effective_games",
+          "h2h_recent_margin",
+          "h2h_recent_total_offset"
+        ],
+        "used_in_production_probability": false,
+        "validation": "PENDING_CHRONOLOGICAL_BACKTEST"
+      },
+      "injury_context": {
+        "game_id": "729040",
+        "matchup_key": "MEM@NOP",
+        "source_report_et_date": null,
+        "source_captured_at_utc": null,
+        "home": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "away": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "source_date_matches_tip": false,
+        "capture_before_tip_verified": false,
+        "parsed_player_ambiguity": false,
+        "quality": "UNKNOWN_OR_UNSUBMITTED",
+        "player_adjustment": "DISABLED_NOT_BACKTESTED",
+        "independent_model_probability_adjusted": false
+      },
+      "injury_adjustment": {
+        "status": "PENDING_OFFICIAL_INJURY",
+        "adjusted": false,
+        "validation": "NOT_VERIFIED",
+        "players": [],
+        "margin_delta": 0.0,
+        "total_delta": 0.0
+      },
+      "recommendation": "NO_BET"
+    },
+    {
+      "game_id": "729041",
+      "nba_game_id": "401910164",
+      "display_date": "2026-12-22",
+      "display_clock": "09:00",
+      "home_team": "明尼苏达森林狼",
+      "away_team": "菲尼克斯太阳",
+      "model_status": "OK",
+      "model_probability": {
+        "home": 0.6195321784403935,
+        "away": 0.38046782155960646
+      },
+      "model_probability_raw": {
+        "home": 0.6417207695926098
+      },
+      "model_calibration_evidence": {
+        "status": "AUDITED",
+        "odds_as_features": false,
+        "modifies_probability": false,
+        "sample_n": 240,
+        "nearest_knot_n": 60,
+        "nearby_5pp_samples": 60,
+        "outside_training_range": false,
+        "calibration_shift_pp": -7.84,
+        "warnings": [
+          "ISOTONIC_LT_1000_TOTAL_SAMPLES_OVERFIT_RISK"
+        ]
+      },
+      "margin_sigma": 14.658817351163167,
+      "total_sigma": 18.079795150239615,
+      "model_version": "nba-independent-v4-gaussian-active-isotonic-shadow",
+      "review_moneyline": {
+        "version": "team-margin-residual-v1",
+        "home_games": 16,
+        "away_games": 17,
+        "delta_points": -0.8620820378964107,
+        "moneyline_margin": 4.459979653607684,
+        "base_home_probability": 0.6417207695926098
+      },
+      "margin_mean_home_minus_away": 5.322061691504093,
+      "total_mean": 228.94620370703595,
+      "prediction_intervals": {
+        "margin_home_minus_away": {
+          "50": {
+            "low": -4.565160358977614,
+            "high": 15.2092837419858
+          },
+          "80": {
+            "low": -13.463968699222306,
+            "high": 24.108092082230492
+          },
+          "95": {
+            "low": -23.408692306174725,
+            "high": 34.05281568918291
+          }
+        },
+        "total": {
+          "50": {
+            "low": 216.75156719609961,
+            "high": 241.14084021797228
+          },
+          "80": {
+            "low": 205.776013846968,
+            "high": 252.1163935671039
+          },
+          "95": {
+            "low": 193.5104564467876,
+            "high": 264.3819509672843
+          }
+        }
+      },
+      "data_quality": {
+        "home_recent_games": 5,
+        "away_recent_games": 5,
+        "h2h_games": 5,
+        "max_feature_source_date": "2026-12-18",
+        "quality": "PASS"
+      },
+      "markets": {
+        "full_spread": {
+          "market": "full_spread",
+          "line": 9.0,
+          "p_side1": 0.4009446300329591,
+          "p_side2": 0.5990553699670409,
+          "settlement": {
+            "full_win": 0.3878174883662022,
+            "half_win": 0.0,
+            "push": 0.026367097633413716,
+            "half_loss": 0.0,
+            "full_loss": 0.5858154140003841
+          },
+          "direction_verified": false,
+          "calibration": {
+            "out_of_sample": true,
+            "model_version": "nba-independent-v4-gaussian-active-isotonic-shadow",
+            "calibrated_through": "2026-12-14",
+            "sample": 240
+          }
+        },
+        "full_total": {
+          "market": "full_total",
+          "line": 221.5,
+          "p_side1": 0.6597761270072177,
+          "p_side2": 0.34022387299278234,
+          "settlement": {
+            "full_win": 0.6597761270072177,
+            "half_win": 0.0,
+            "push": 0.0,
+            "half_loss": 0.0,
+            "full_loss": 0.34022387299278234
+          },
+          "direction_verified": false,
+          "calibration": {
+            "out_of_sample": true,
+            "model_version": "nba-independent-v4-gaussian-active-isotonic-shadow",
+            "calibrated_through": "2026-12-14",
+            "sample": 240
+          }
+        }
+      },
+      "gate_reasons": [
+        "INDEPENDENT_MODEL_MISSING"
+      ],
+      "pregame_context": {
+        "fatigue": {
+          "home_rest_days": 3,
+          "away_rest_days": 3,
+          "home_b2b": false,
+          "away_b2b": false,
+          "both_b2b": false,
+          "home_games_previous_4d": 1,
+          "away_games_previous_4d": 1,
+          "minutes_and_travel_adjusted": false
+        },
+        "h2h_recency": {
+          "observed_games": 5,
+          "effective_games": 2.827,
+          "half_life_days": 365.0,
+          "adjusted_margin": 2.733,
+          "adjusted_total_offset": 2.439,
+          "roster_similarity_verified": false
+        },
+        "candidate_features": [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          3.0,
+          3.0,
+          2.82706905860468,
+          2.7332321187677415,
+          2.4392263667030756
+        ],
+        "feature_names": [
+          "home_b2b",
+          "away_b2b",
+          "both_b2b",
+          "home_games_previous_4d",
+          "away_games_previous_4d",
+          "home_rest_days",
+          "away_rest_days",
+          "h2h_effective_games",
+          "h2h_recent_margin",
+          "h2h_recent_total_offset"
+        ],
+        "used_in_production_probability": false,
+        "validation": "PENDING_CHRONOLOGICAL_BACKTEST"
+      },
+      "injury_context": {
+        "game_id": "729041",
+        "matchup_key": "PHX@MIN",
+        "source_report_et_date": null,
+        "source_captured_at_utc": null,
+        "home": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "away": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "source_date_matches_tip": false,
+        "capture_before_tip_verified": false,
+        "parsed_player_ambiguity": false,
+        "quality": "UNKNOWN_OR_UNSUBMITTED",
+        "player_adjustment": "DISABLED_NOT_BACKTESTED",
+        "independent_model_probability_adjusted": false
+      },
+      "injury_adjustment": {
+        "status": "PENDING_OFFICIAL_INJURY",
+        "adjusted": false,
+        "validation": "NOT_VERIFIED",
+        "players": [],
+        "margin_delta": 0.0,
+        "total_delta": 0.0
+      },
+      "recommendation": "NO_BET"
+    },
+    {
+      "game_id": "729042",
+      "nba_game_id": "401910166",
+      "display_date": "2026-12-22",
+      "display_clock": "09:00",
+      "home_team": "圣安东尼奥马刺",
+      "away_team": "密尔沃基雄鹿",
+      "model_status": "PARTIAL",
+      "model_probability": {
+        "home": 0.8761377084369119,
+        "away": 0.12386229156308814
+      },
+      "model_probability_raw": {
+        "home": 0.8776685181020355
+      },
+      "model_calibration_evidence": {
+        "status": "AUDITED",
+        "odds_as_features": false,
+        "modifies_probability": false,
+        "sample_n": 240,
+        "nearest_knot_n": 1,
+        "nearby_5pp_samples": 19,
+        "outside_training_range": false,
+        "calibration_shift_pp": 12.23,
+        "warnings": [
+          "ISOTONIC_0_OR_100_PERCENT_ENDPOINT",
+          "ISOTONIC_LT_1000_TOTAL_SAMPLES_OVERFIT_RISK",
+          "NEAREST_KNOT_LT_20_SAMPLES"
+        ]
+      },
+      "margin_sigma": 14.658817351163167,
+      "total_sigma": 18.079795150239615,
+      "model_version": "nba-independent-v4-gaussian-active-isotonic-shadow",
+      "review_moneyline": {
+        "version": "team-margin-residual-v1",
+        "home_games": 20,
+        "away_games": 19,
+        "delta_points": -0.11018636369654147,
+        "moneyline_margin": 16.944036658973598,
+        "base_home_probability": 0.8776685181020355
+      },
+      "margin_mean_home_minus_away": 17.054223022670143,
+      "total_mean": 227.09172246778897,
+      "prediction_intervals": {
+        "margin_home_minus_away": {
+          "50": {
+            "low": 7.167000972188436,
+            "high": 26.94144507315185
+          },
+          "80": {
+            "low": -1.7318073680562556,
+            "high": 35.84025341339654
+          },
+          "95": {
+            "low": -11.676530975008674,
+            "high": 45.78497702034896
+          }
+        },
+        "total": {
+          "50": {
+            "low": 214.89708595685264,
+            "high": 239.2863589787253
+          },
+          "80": {
+            "low": 203.92153260772102,
+            "high": 250.26191232785692
+          },
+          "95": {
+            "low": 191.65597520754062,
+            "high": 262.5274697280373
+          }
+        }
+      },
+      "data_quality": {
+        "home_recent_games": 5,
+        "away_recent_games": 5,
+        "h2h_games": 5,
+        "max_feature_source_date": "2026-12-18",
+        "quality": "PASS"
+      },
+      "markets": {},
+      "gate_reasons": [
+        "INDEPENDENT_MODEL_MISSING"
+      ],
+      "pregame_context": {
+        "fatigue": {
+          "home_rest_days": 3,
+          "away_rest_days": 3,
+          "home_b2b": false,
+          "away_b2b": false,
+          "both_b2b": false,
+          "home_games_previous_4d": 1,
+          "away_games_previous_4d": 1,
+          "minutes_and_travel_adjusted": false
+        },
+        "h2h_recency": {
+          "observed_games": 5,
+          "effective_games": 2.61,
+          "half_life_days": 365.0,
+          "adjusted_margin": 3.257,
+          "adjusted_total_offset": 4.798,
+          "roster_similarity_verified": false
+        },
+        "candidate_features": [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          3.0,
+          3.0,
+          2.610321847167922,
+          3.2570997413556713,
+          4.797732820101992
+        ],
+        "feature_names": [
+          "home_b2b",
+          "away_b2b",
+          "both_b2b",
+          "home_games_previous_4d",
+          "away_games_previous_4d",
+          "home_rest_days",
+          "away_rest_days",
+          "h2h_effective_games",
+          "h2h_recent_margin",
+          "h2h_recent_total_offset"
+        ],
+        "used_in_production_probability": false,
+        "validation": "PENDING_CHRONOLOGICAL_BACKTEST"
+      },
+      "injury_context": {
+        "game_id": "729042",
+        "matchup_key": "MIL@SAS",
+        "source_report_et_date": null,
+        "source_captured_at_utc": null,
+        "home": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "away": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "source_date_matches_tip": false,
+        "capture_before_tip_verified": false,
+        "parsed_player_ambiguity": false,
+        "quality": "UNKNOWN_OR_UNSUBMITTED",
+        "player_adjustment": "DISABLED_NOT_BACKTESTED",
+        "independent_model_probability_adjusted": false
+      },
+      "injury_adjustment": {
+        "status": "PENDING_OFFICIAL_INJURY",
+        "adjusted": false,
+        "validation": "NOT_VERIFIED",
+        "players": [],
+        "margin_delta": 0.0,
+        "total_delta": 0.0
+      },
+      "recommendation": "NO_BET"
+    },
+    {
+      "game_id": "729043",
+      "nba_game_id": "401910167",
+      "display_date": "2026-12-22",
+      "display_clock": "11:00",
+      "home_team": "洛杉矶湖人",
+      "away_team": "印第安纳步行者",
+      "model_status": "PARTIAL",
+      "model_probability": {
+        "home": 0.627532444879454,
+        "away": 0.37246755512054597
+      },
+      "model_probability_raw": {
+        "home": 0.6937449244183801
+      },
+      "model_calibration_evidence": {
+        "status": "AUDITED",
+        "odds_as_features": false,
+        "modifies_probability": false,
+        "sample_n": 240,
+        "nearest_knot_n": 60,
+        "nearby_5pp_samples": 78,
+        "outside_training_range": false,
+        "calibration_shift_pp": -9.04,
+        "warnings": [
+          "ISOTONIC_LT_1000_TOTAL_SAMPLES_OVERFIT_RISK"
+        ]
+      },
+      "margin_sigma": 14.658817351163167,
+      "total_sigma": 18.079795150239615,
+      "model_version": "nba-independent-v4-gaussian-active-isotonic-shadow",
+      "review_moneyline": {
+        "version": "team-margin-residual-v1",
+        "home_games": 15,
+        "away_games": 16,
+        "delta_points": -2.655718018772413,
+        "moneyline_margin": 4.768879784905704,
+        "base_home_probability": 0.6937449244183801
+      },
+      "margin_mean_home_minus_away": 7.42459780367812,
+      "total_mean": 229.67772501850413,
+      "prediction_intervals": {
+        "margin_home_minus_away": {
+          "50": {
+            "low": -2.4626242468035873,
+            "high": 17.31181985415983
+          },
+          "80": {
+            "low": -11.361432587048279,
+            "high": 26.21062819440452
+          },
+          "95": {
+            "low": -21.3061561940007,
+            "high": 36.155351801356936
+          }
+        },
+        "total": {
+          "50": {
+            "low": 217.4830885075678,
+            "high": 241.87236152944047
+          },
+          "80": {
+            "low": 206.50753515843616,
+            "high": 252.8479148785721
+          },
+          "95": {
+            "low": 194.2419777582558,
+            "high": 265.11347227875245
+          }
+        }
+      },
+      "data_quality": {
+        "home_recent_games": 5,
+        "away_recent_games": 5,
+        "h2h_games": 5,
+        "max_feature_source_date": "2026-12-19",
+        "quality": "PASS"
+      },
+      "markets": {},
+      "gate_reasons": [
+        "INDEPENDENT_MODEL_MISSING"
+      ],
+      "pregame_context": {
+        "fatigue": {
+          "home_rest_days": 2,
+          "away_rest_days": 4,
+          "home_b2b": false,
+          "away_b2b": false,
+          "both_b2b": false,
+          "home_games_previous_4d": 2,
+          "away_games_previous_4d": 0,
+          "minutes_and_travel_adjusted": false
+        },
+        "h2h_recency": {
+          "observed_games": 5,
+          "effective_games": 1.895,
+          "half_life_days": 365.0,
+          "adjusted_margin": 1.431,
+          "adjusted_total_offset": 5.979,
+          "roster_similarity_verified": false
+        },
+        "candidate_features": [
+          0.0,
+          0.0,
+          0.0,
+          2.0,
+          0.0,
+          2.0,
+          4.0,
+          1.8950245511352053,
+          1.4309488792397274,
+          5.978761917868667
+        ],
+        "feature_names": [
+          "home_b2b",
+          "away_b2b",
+          "both_b2b",
+          "home_games_previous_4d",
+          "away_games_previous_4d",
+          "home_rest_days",
+          "away_rest_days",
+          "h2h_effective_games",
+          "h2h_recent_margin",
+          "h2h_recent_total_offset"
+        ],
+        "used_in_production_probability": false,
+        "validation": "PENDING_CHRONOLOGICAL_BACKTEST"
+      },
+      "injury_context": {
+        "game_id": "729043",
+        "matchup_key": "IND@LAL",
+        "source_report_et_date": null,
+        "source_captured_at_utc": null,
+        "home": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "away": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "source_date_matches_tip": false,
+        "capture_before_tip_verified": false,
+        "parsed_player_ambiguity": false,
+        "quality": "UNKNOWN_OR_UNSUBMITTED",
+        "player_adjustment": "DISABLED_NOT_BACKTESTED",
+        "independent_model_probability_adjusted": false
+      },
+      "injury_adjustment": {
+        "status": "PENDING_OFFICIAL_INJURY",
+        "adjusted": false,
+        "validation": "NOT_VERIFIED",
+        "players": [],
+        "margin_delta": 0.0,
+        "total_delta": 0.0
+      },
+      "recommendation": "NO_BET"
+    },
+    {
+      "game_id": "729044",
+      "nba_game_id": "401910168",
+      "display_date": "2026-12-22",
+      "display_clock": "11:30",
+      "home_team": "洛杉矶快船",
+      "away_team": "丹佛掘金",
+      "model_status": "PARTIAL",
+      "model_probability": {
+        "home": 0.43697530066591,
+        "away": 0.5630246993340899
+      },
+      "model_probability_raw": {
+        "home": 0.4279707020613363
+      },
+      "model_calibration_evidence": {
+        "status": "AUDITED",
+        "odds_as_features": false,
+        "modifies_probability": false,
+        "sample_n": 240,
+        "nearest_knot_n": 53,
+        "nearby_5pp_samples": 53,
+        "outside_training_range": false,
+        "calibration_shift_pp": 0.37,
+        "warnings": [
+          "ISOTONIC_LT_1000_TOTAL_SAMPLES_OVERFIT_RISK"
+        ]
+      },
+      "margin_sigma": 14.658817351163167,
+      "total_sigma": 18.079795150239615,
+      "model_version": "nba-independent-v4-gaussian-active-isotonic-shadow",
+      "review_moneyline": {
+        "version": "team-margin-residual-v1",
+        "home_games": 15,
+        "away_games": 17,
+        "delta_points": 0.3356949766111963,
+        "moneyline_margin": -2.3255103395065815,
+        "base_home_probability": 0.4279707020613363
+      },
+      "margin_mean_home_minus_away": -2.661205316117778,
+      "total_mean": 229.8609568452752,
+      "prediction_intervals": {
+        "margin_home_minus_away": {
+          "50": {
+            "low": -12.548427366599485,
+            "high": 7.226016734363929
+          },
+          "80": {
+            "low": -21.447235706844175,
+            "high": 16.124825074608623
+          },
+          "95": {
+            "low": -31.391959313796598,
+            "high": 26.069548681561038
+          }
+        },
+        "total": {
+          "50": {
+            "low": 217.66632033433888,
+            "high": 242.05559335621155
+          },
+          "80": {
+            "low": 206.69076698520723,
+            "high": 253.0311467053432
+          },
+          "95": {
+            "low": 194.4252095850269,
+            "high": 265.29670410552353
+          }
+        }
+      },
+      "data_quality": {
+        "home_recent_games": 5,
+        "away_recent_games": 5,
+        "h2h_games": 5,
+        "max_feature_source_date": "2026-12-19",
+        "quality": "PASS"
+      },
+      "markets": {},
+      "gate_reasons": [
+        "INDEPENDENT_MODEL_MISSING"
+      ],
+      "pregame_context": {
+        "fatigue": {
+          "home_rest_days": 3,
+          "away_rest_days": 2,
+          "home_b2b": false,
+          "away_b2b": false,
+          "both_b2b": false,
+          "home_games_previous_4d": 1,
+          "away_games_previous_4d": 1,
+          "minutes_and_travel_adjusted": false
+        },
+        "h2h_recency": {
+          "observed_games": 5,
+          "effective_games": 2.065,
+          "half_life_days": 365.0,
+          "adjusted_margin": -3.436,
+          "adjusted_total_offset": 2.054,
+          "roster_similarity_verified": false
+        },
+        "candidate_features": [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          3.0,
+          2.0,
+          2.065109495574412,
+          -3.435731631975323,
+          2.05405959363992
+        ],
+        "feature_names": [
+          "home_b2b",
+          "away_b2b",
+          "both_b2b",
+          "home_games_previous_4d",
+          "away_games_previous_4d",
+          "home_rest_days",
+          "away_rest_days",
+          "h2h_effective_games",
+          "h2h_recent_margin",
+          "h2h_recent_total_offset"
+        ],
+        "used_in_production_probability": false,
+        "validation": "PENDING_CHRONOLOGICAL_BACKTEST"
+      },
+      "injury_context": {
+        "game_id": "729044",
+        "matchup_key": "DEN@LAC",
+        "source_report_et_date": null,
+        "source_captured_at_utc": null,
+        "home": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "away": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "source_date_matches_tip": false,
+        "capture_before_tip_verified": false,
+        "parsed_player_ambiguity": false,
+        "quality": "UNKNOWN_OR_UNSUBMITTED",
+        "player_adjustment": "DISABLED_NOT_BACKTESTED",
+        "independent_model_probability_adjusted": false
+      },
+      "injury_adjustment": {
+        "status": "PENDING_OFFICIAL_INJURY",
+        "adjusted": false,
+        "validation": "NOT_VERIFIED",
+        "players": [],
+        "margin_delta": 0.0,
+        "total_delta": 0.0
+      },
+      "recommendation": "NO_BET"
+    }
+  ],
+  "decision": "NO_BET"
+}
