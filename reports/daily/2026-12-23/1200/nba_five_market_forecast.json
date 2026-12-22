@@ -1,0 +1,1428 @@
+{
+  "schema_version": "nba-five-markets-v1",
+  "target_date": "2026-12-23",
+  "board_capture_utc": "2026-12-22T04:00:13.573900+00:00",
+  "analysis_generated_at_utc": "2026-12-22T04:00:51.681075+00:00",
+  "market_settlement_lock": "CAPTURED_PRETIP_ONLY",
+  "crown_company_id": "3",
+  "crown_source": "007 ID3 (user-confirmed Crown)",
+  "crown_identity_mapping": "USER_CONFIRMED_FIXED_MAPPING_ID3_EQUALS_CROWN",
+  "market_consensus_source": "007_VALIDATED_COMPANY_IDS",
+  "market_consensus_status": "nba-007-market-consensus-v2-same-line-price-shadow",
+  "probability_fusion": "SHADOW_ONLY_DISABLED_PENDING_CHRONOLOGICAL_OOS_VALIDATION",
+  "games": [
+    {
+      "game_id": "728452",
+      "nba_game_id": "401910169",
+      "jingcai_number": "周二306",
+      "jingcai_number_status": "VERIFIED",
+      "home_team": "华盛顿奇才",
+      "away_team": "多伦多猛龙",
+      "tipoff_beijing": "2026-12-23T08:00+08:00",
+      "model_margin_home_minus_away": -3.593011822924323,
+      "model_total": 219.3029105296512,
+      "model_input_evidence": {
+        "margin_sigma": 14.543077473418903,
+        "total_sigma": 18.05201162328464,
+        "data_quality": {
+          "home_recent_games": 5,
+          "away_recent_games": 5,
+          "h2h_games": 5,
+          "max_feature_source_date": "2026-12-20",
+          "quality": "PASS"
+        },
+        "pregame_context": {
+          "fatigue": {
+            "home_rest_days": 2,
+            "away_rest_days": 2,
+            "home_b2b": false,
+            "away_b2b": false,
+            "both_b2b": false,
+            "home_games_previous_4d": 1,
+            "away_games_previous_4d": 1,
+            "minutes_and_travel_adjusted": false
+          },
+          "h2h_recency": {
+            "observed_games": 5,
+            "effective_games": 3.368,
+            "half_life_days": 365.0,
+            "adjusted_margin": -1.653,
+            "adjusted_total_offset": 1.773,
+            "roster_similarity_verified": false
+          },
+          "candidate_features": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            1.0,
+            2.0,
+            2.0,
+            3.367530375420688,
+            -1.6527679374323294,
+            1.7732325936154016
+          ],
+          "feature_names": [
+            "home_b2b",
+            "away_b2b",
+            "both_b2b",
+            "home_games_previous_4d",
+            "away_games_previous_4d",
+            "home_rest_days",
+            "away_rest_days",
+            "h2h_effective_games",
+            "h2h_recent_margin",
+            "h2h_recent_total_offset"
+          ],
+          "used_in_production_probability": false,
+          "validation": "PENDING_CHRONOLOGICAL_BACKTEST"
+        },
+        "injury_context": {
+          "game_id": "728452",
+          "matchup_key": "TOR@WAS",
+          "source_report_et_date": null,
+          "source_captured_at_utc": null,
+          "home": {
+            "report_state": "NOT_LISTED",
+            "players": [],
+            "status_counts": {}
+          },
+          "away": {
+            "report_state": "NOT_LISTED",
+            "players": [],
+            "status_counts": {}
+          },
+          "source_date_matches_tip": false,
+          "capture_before_tip_verified": false,
+          "parsed_player_ambiguity": false,
+          "quality": "UNKNOWN_OR_UNSUBMITTED",
+          "player_adjustment": "DISABLED_NOT_BACKTESTED",
+          "independent_model_probability_adjusted": false
+        },
+        "injury_adjustment": {
+          "status": "PENDING_OFFICIAL_INJURY",
+          "adjusted": false,
+          "validation": "NOT_VERIFIED",
+          "players": [],
+          "margin_delta": 0.0,
+          "total_delta": 0.0
+        }
+      },
+      "dynamic_market_analysis": {
+        "full_spread": {
+          "status": "NO_VALID_PATH",
+          "snapshots": 0,
+          "rejected": 0,
+          "scale": "MODEL_DEPENDENT_IMPLIED_HOME_MARGIN",
+          "current_model_mean": -3.593011822924323
+        },
+        "full_total": {
+          "status": "NO_VALID_PATH",
+          "snapshots": 0,
+          "rejected": 0,
+          "scale": "MODEL_DEPENDENT_IMPLIED_TOTAL",
+          "current_model_mean": 219.3029105296512
+        },
+        "joint_score_context": {
+          "injury_adjustment_status": "PENDING_OFFICIAL_INJURY",
+          "injury_cause_not_inferred_from_odds": true,
+          "probability_uplift_not_validated": true
+        }
+      },
+      "markets": {
+        "JINGCAI_WIN": {
+          "market": "JINGCAI_WIN",
+          "status": "DIRECTION_ISSUED",
+          "direction": "AWAY_WIN",
+          "line": null,
+          "signed_home_handicap": null,
+          "model_minus_market": -3.674,
+          "strength": "RESEARCH",
+          "source": "007_JINGCAI",
+          "source_id": null,
+          "captured_at_utc": "2026-12-22T04:00:24.152509+00:00",
+          "note": "冻结研究方向；不等于经历史验证的投注优势",
+          "source_url": "https://cp.titan007.com/buy/JingCaiBasket.aspx?TypeID=111&OddsType=2",
+          "model_direction_probability": 0.5997211517265306,
+          "raw_price_slots": {
+            "first": 1.81,
+            "second": 1.6,
+            "orientation": "HOME_AWAY"
+          },
+          "review_moneyline": {
+            "version": "team-margin-residual-v1",
+            "home_games": 20,
+            "away_games": 17,
+            "delta_points": -0.08093900923081243,
+            "moneyline_margin": -3.6739508321551364,
+            "base_home_probability": 0.402430918704028
+          },
+          "market_consensus": {
+            "status": "CONSENSUS_AVAILABLE",
+            "proxy_type": "SPREAD_FAVORITE_ONLY",
+            "direct_moneyline_company_count": 0,
+            "moneyline_consensus_probability": null,
+            "probability_fusion": "DISABLED_NO_DIRECT_H2H_CONSENSUS"
+          },
+          "dynamic_market_path": {
+            "status": "NO_VALID_PATH",
+            "snapshots": 0,
+            "rejected": 0,
+            "scale": "MODEL_DEPENDENT_IMPLIED_HOME_MARGIN",
+            "current_model_mean": -3.593011822924323
+          },
+          "injury_gate": "PROVISIONAL_INJURY_UNVERIFIED",
+          "is_final_recommendation": false
+        },
+        "JINGCAI_HANDICAP": {
+          "market": "JINGCAI_HANDICAP",
+          "status": "DIRECTION_ISSUED",
+          "direction": "AWAY_COVER",
+          "line": 1.5,
+          "signed_home_handicap": 1.5,
+          "model_minus_market": -2.093,
+          "strength": "RESEARCH",
+          "source": "007_JINGCAI",
+          "source_id": null,
+          "captured_at_utc": "2026-12-22T04:00:24.243676+00:00",
+          "note": "冻结研究方向；不等于经历史验证的投注优势",
+          "source_url": "https://cp.titan007.com/buy/JingCaiBasket.aspx?TypeID=112&OddsType=2",
+          "model_direction_probability": 0.5572174216972823,
+          "raw_price_slots": {
+            "first": 1.7,
+            "second": 1.7,
+            "orientation": "HOME_AWAY"
+          },
+          "market_consensus": {
+            "status": "CONSENSUS_AVAILABLE",
+            "company_count": 3,
+            "effective_company_count": 3,
+            "effective_company_ids": [
+              "10",
+              "19",
+              "24"
+            ],
+            "consensus_line": null,
+            "consensus_statistical_median": -1.5,
+            "main_line_company_count": 2,
+            "main_line_company_ids": [
+              "10",
+              "19"
+            ],
+            "consensus_line_range": null,
+            "consensus_line_iqr": null,
+            "outlier_company_ids": [],
+            "crown_id3_line": null,
+            "probability_fusion": "DISABLED_PENDING_CHRONOLOGICAL_OOS_VALIDATION",
+            "raw_price_orientation": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+            "consensus_latest_source_capture_utc": "2026-12-22T04:00:47.569184+00:00",
+            "same_line_price_consensus": {
+              "status": "INSUFFICIENT_MAIN_LINE_COMPANIES",
+              "reference_line": -1.5,
+              "company_count": 0,
+              "company_ids": [],
+              "first_side_probability": null,
+              "second_side_probability": null,
+              "first_side_probability_iqr": null,
+              "first_side_probability_range": null,
+              "first_side_direction": "HOME_COVER",
+              "second_side_direction": "AWAY_COVER",
+              "orientation_status": "USER_CONFIRMED",
+              "orientation_policy": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+              "aggregation": "EQUAL_WEIGHT_MEDIAN_NO_VIG_ACTUAL_MAIN_LINE_ONLY"
+            },
+            "market_price_consensus_status": "INSUFFICIENT_MAIN_LINE_COMPANIES",
+            "same_line_company_count": 0,
+            "same_line_company_ids": [],
+            "price_reference_line": -1.5,
+            "market_price_first_side_probability": null,
+            "market_price_second_side_probability": null,
+            "market_price_first_side_direction": "HOME_COVER",
+            "market_price_second_side_direction": "AWAY_COVER",
+            "market_price_probability_iqr": null,
+            "market_price_capture_skew_seconds": null,
+            "market_price_latest_source_capture_utc": null,
+            "model_probability_at_consensus_line": null
+          },
+          "dynamic_market_path": {
+            "status": "NO_VALID_PATH",
+            "snapshots": 0,
+            "rejected": 0,
+            "scale": "MODEL_DEPENDENT_IMPLIED_HOME_MARGIN",
+            "current_model_mean": -3.593011822924323
+          },
+          "injury_gate": "PROVISIONAL_INJURY_UNVERIFIED",
+          "is_final_recommendation": false
+        },
+        "JINGCAI_TOTAL": {
+          "market": "JINGCAI_TOTAL",
+          "status": "DIRECTION_ISSUED",
+          "direction": "UNDER",
+          "line": 220.5,
+          "signed_home_handicap": null,
+          "model_minus_market": -1.1971,
+          "strength": "WEAK",
+          "source": "007_JINGCAI",
+          "source_id": null,
+          "captured_at_utc": "2026-12-22T04:00:24.257832+00:00",
+          "note": "冻结研究方向；不等于经历史验证的投注优势",
+          "source_url": "https://cp.titan007.com/buy/JingCaiBasket.aspx?TypeID=114&OddsType=2",
+          "model_direction_probability": 0.5264358248947609,
+          "raw_price_slots": {
+            "first": 1.7,
+            "second": 1.7,
+            "orientation": "OVER_UNDER"
+          },
+          "market_consensus": {
+            "status": "LOW_COMPANY_COVERAGE",
+            "company_count": 1,
+            "effective_company_count": 1,
+            "effective_company_ids": [
+              "24"
+            ],
+            "consensus_line": null,
+            "consensus_statistical_median": 219.0,
+            "main_line_company_count": 1,
+            "main_line_company_ids": [
+              "24"
+            ],
+            "consensus_line_range": null,
+            "consensus_line_iqr": null,
+            "outlier_company_ids": [],
+            "crown_id3_line": null,
+            "probability_fusion": "DISABLED_PENDING_CHRONOLOGICAL_OOS_VALIDATION",
+            "raw_price_orientation": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+            "consensus_latest_source_capture_utc": "2026-12-22T04:00:47.569184+00:00",
+            "same_line_price_consensus": {
+              "status": "INSUFFICIENT_MAIN_LINE_COMPANIES",
+              "reference_line": 219.0,
+              "company_count": 0,
+              "company_ids": [],
+              "first_side_probability": null,
+              "second_side_probability": null,
+              "first_side_probability_iqr": null,
+              "first_side_probability_range": null,
+              "first_side_direction": "OVER",
+              "second_side_direction": "UNDER",
+              "orientation_status": "USER_CONFIRMED",
+              "orientation_policy": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+              "aggregation": "EQUAL_WEIGHT_MEDIAN_NO_VIG_ACTUAL_MAIN_LINE_ONLY"
+            },
+            "market_price_consensus_status": "INSUFFICIENT_MAIN_LINE_COMPANIES",
+            "same_line_company_count": 0,
+            "same_line_company_ids": [],
+            "price_reference_line": 219.0,
+            "market_price_first_side_probability": null,
+            "market_price_second_side_probability": null,
+            "market_price_first_side_direction": "OVER",
+            "market_price_second_side_direction": "UNDER",
+            "market_price_probability_iqr": null,
+            "market_price_capture_skew_seconds": null,
+            "market_price_latest_source_capture_utc": null,
+            "model_probability_at_consensus_line": null
+          },
+          "dynamic_market_path": {
+            "status": "NO_VALID_PATH",
+            "snapshots": 0,
+            "rejected": 0,
+            "scale": "MODEL_DEPENDENT_IMPLIED_TOTAL",
+            "current_model_mean": 219.3029105296512
+          },
+          "injury_gate": "PROVISIONAL_INJURY_UNVERIFIED",
+          "is_final_recommendation": false
+        },
+        "CROWN_HANDICAP": {
+          "market": "CROWN_HANDICAP",
+          "status": "CROWN_ID3_QUOTE_MISSING",
+          "direction": null,
+          "line": null,
+          "source": "007_CROWN_ID3",
+          "source_id": "3",
+          "captured_at_utc": null,
+          "market_consensus": {
+            "status": "CONSENSUS_AVAILABLE",
+            "company_count": 3,
+            "effective_company_count": 3,
+            "effective_company_ids": [
+              "10",
+              "19",
+              "24"
+            ],
+            "consensus_line": null,
+            "consensus_statistical_median": -1.5,
+            "main_line_company_count": 2,
+            "main_line_company_ids": [
+              "10",
+              "19"
+            ],
+            "consensus_line_range": null,
+            "consensus_line_iqr": null,
+            "outlier_company_ids": [],
+            "crown_id3_line": null,
+            "probability_fusion": "DISABLED_PENDING_CHRONOLOGICAL_OOS_VALIDATION",
+            "raw_price_orientation": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+            "consensus_latest_source_capture_utc": "2026-12-22T04:00:47.569184+00:00",
+            "same_line_price_consensus": {
+              "status": "INSUFFICIENT_MAIN_LINE_COMPANIES",
+              "reference_line": -1.5,
+              "company_count": 0,
+              "company_ids": [],
+              "first_side_probability": null,
+              "second_side_probability": null,
+              "first_side_probability_iqr": null,
+              "first_side_probability_range": null,
+              "first_side_direction": "HOME_COVER",
+              "second_side_direction": "AWAY_COVER",
+              "orientation_status": "USER_CONFIRMED",
+              "orientation_policy": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+              "aggregation": "EQUAL_WEIGHT_MEDIAN_NO_VIG_ACTUAL_MAIN_LINE_ONLY"
+            },
+            "market_price_consensus_status": "INSUFFICIENT_MAIN_LINE_COMPANIES",
+            "same_line_company_count": 0,
+            "same_line_company_ids": [],
+            "price_reference_line": -1.5,
+            "market_price_first_side_probability": null,
+            "market_price_second_side_probability": null,
+            "market_price_first_side_direction": "HOME_COVER",
+            "market_price_second_side_direction": "AWAY_COVER",
+            "market_price_probability_iqr": null,
+            "market_price_capture_skew_seconds": null,
+            "market_price_latest_source_capture_utc": null,
+            "model_probability_at_consensus_line": null
+          },
+          "dynamic_market_path": {
+            "status": "NO_VALID_PATH",
+            "snapshots": 0,
+            "rejected": 0,
+            "scale": "MODEL_DEPENDENT_IMPLIED_HOME_MARGIN",
+            "current_model_mean": -3.593011822924323
+          },
+          "injury_gate": "PROVISIONAL_INJURY_UNVERIFIED",
+          "is_final_recommendation": false
+        },
+        "CROWN_TOTAL": {
+          "market": "CROWN_TOTAL",
+          "status": "CROWN_ID3_QUOTE_MISSING",
+          "direction": null,
+          "line": null,
+          "source": "007_CROWN_ID3",
+          "source_id": "3",
+          "captured_at_utc": null,
+          "market_consensus": {
+            "status": "LOW_COMPANY_COVERAGE",
+            "company_count": 1,
+            "effective_company_count": 1,
+            "effective_company_ids": [
+              "24"
+            ],
+            "consensus_line": null,
+            "consensus_statistical_median": 219.0,
+            "main_line_company_count": 1,
+            "main_line_company_ids": [
+              "24"
+            ],
+            "consensus_line_range": null,
+            "consensus_line_iqr": null,
+            "outlier_company_ids": [],
+            "crown_id3_line": null,
+            "probability_fusion": "DISABLED_PENDING_CHRONOLOGICAL_OOS_VALIDATION",
+            "raw_price_orientation": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+            "consensus_latest_source_capture_utc": "2026-12-22T04:00:47.569184+00:00",
+            "same_line_price_consensus": {
+              "status": "INSUFFICIENT_MAIN_LINE_COMPANIES",
+              "reference_line": 219.0,
+              "company_count": 0,
+              "company_ids": [],
+              "first_side_probability": null,
+              "second_side_probability": null,
+              "first_side_probability_iqr": null,
+              "first_side_probability_range": null,
+              "first_side_direction": "OVER",
+              "second_side_direction": "UNDER",
+              "orientation_status": "USER_CONFIRMED",
+              "orientation_policy": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+              "aggregation": "EQUAL_WEIGHT_MEDIAN_NO_VIG_ACTUAL_MAIN_LINE_ONLY"
+            },
+            "market_price_consensus_status": "INSUFFICIENT_MAIN_LINE_COMPANIES",
+            "same_line_company_count": 0,
+            "same_line_company_ids": [],
+            "price_reference_line": 219.0,
+            "market_price_first_side_probability": null,
+            "market_price_second_side_probability": null,
+            "market_price_first_side_direction": "OVER",
+            "market_price_second_side_direction": "UNDER",
+            "market_price_probability_iqr": null,
+            "market_price_capture_skew_seconds": null,
+            "market_price_latest_source_capture_utc": null,
+            "model_probability_at_consensus_line": null
+          },
+          "dynamic_market_path": {
+            "status": "NO_VALID_PATH",
+            "snapshots": 0,
+            "rejected": 0,
+            "scale": "MODEL_DEPENDENT_IMPLIED_TOTAL",
+            "current_model_mean": 219.3029105296512
+          },
+          "injury_gate": "PROVISIONAL_INJURY_UNVERIFIED",
+          "is_final_recommendation": false
+        }
+      },
+      "injury_review": {
+        "quality": "UNKNOWN_OR_UNSUBMITTED",
+        "home": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "away": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "official_source_verified": false,
+        "source_captured_at_utc": null,
+        "model_probability_adjusted": false,
+        "probability_adjustment_status": "PENDING_OFFICIAL_INJURY",
+        "status": "PENDING_OFFICIAL_INJURY"
+      },
+      "final_signal_status": "PROVISIONAL_INJURY_UNVERIFIED"
+    },
+    {
+      "game_id": "729045",
+      "nba_game_id": "401910170",
+      "jingcai_number": "周二307",
+      "jingcai_number_status": "VERIFIED",
+      "home_team": "俄克拉荷马城雷霆",
+      "away_team": "底特律活塞",
+      "tipoff_beijing": "2026-12-23T09:00+08:00",
+      "model_margin_home_minus_away": 0.3750331750375612,
+      "model_total": 223.12090823810243,
+      "model_input_evidence": {
+        "margin_sigma": 14.543077473418903,
+        "total_sigma": 18.05201162328464,
+        "data_quality": {
+          "home_recent_games": 5,
+          "away_recent_games": 5,
+          "h2h_games": 5,
+          "max_feature_source_date": "2026-12-20",
+          "quality": "PASS"
+        },
+        "pregame_context": {
+          "fatigue": {
+            "home_rest_days": 2,
+            "away_rest_days": 2,
+            "home_b2b": false,
+            "away_b2b": false,
+            "both_b2b": false,
+            "home_games_previous_4d": 1,
+            "away_games_previous_4d": 1,
+            "minutes_and_travel_adjusted": false
+          },
+          "h2h_recency": {
+            "observed_games": 5,
+            "effective_games": 1.894,
+            "half_life_days": 365.0,
+            "adjusted_margin": 0.339,
+            "adjusted_total_offset": 0.779,
+            "roster_similarity_verified": false
+          },
+          "candidate_features": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            1.0,
+            2.0,
+            2.0,
+            1.8937468278096972,
+            0.3393551922710266,
+            0.7785383689385958
+          ],
+          "feature_names": [
+            "home_b2b",
+            "away_b2b",
+            "both_b2b",
+            "home_games_previous_4d",
+            "away_games_previous_4d",
+            "home_rest_days",
+            "away_rest_days",
+            "h2h_effective_games",
+            "h2h_recent_margin",
+            "h2h_recent_total_offset"
+          ],
+          "used_in_production_probability": false,
+          "validation": "PENDING_CHRONOLOGICAL_BACKTEST"
+        },
+        "injury_context": {
+          "game_id": "729045",
+          "matchup_key": "DET@OKC",
+          "source_report_et_date": null,
+          "source_captured_at_utc": null,
+          "home": {
+            "report_state": "NOT_LISTED",
+            "players": [],
+            "status_counts": {}
+          },
+          "away": {
+            "report_state": "NOT_LISTED",
+            "players": [],
+            "status_counts": {}
+          },
+          "source_date_matches_tip": false,
+          "capture_before_tip_verified": false,
+          "parsed_player_ambiguity": false,
+          "quality": "UNKNOWN_OR_UNSUBMITTED",
+          "player_adjustment": "DISABLED_NOT_BACKTESTED",
+          "independent_model_probability_adjusted": false
+        },
+        "injury_adjustment": {
+          "status": "PENDING_OFFICIAL_INJURY",
+          "adjusted": false,
+          "validation": "NOT_VERIFIED",
+          "players": [],
+          "margin_delta": 0.0,
+          "total_delta": 0.0
+        }
+      },
+      "dynamic_market_analysis": {
+        "full_spread": {
+          "status": "NO_VALID_PATH",
+          "snapshots": 0,
+          "rejected": 0,
+          "scale": "MODEL_DEPENDENT_IMPLIED_HOME_MARGIN",
+          "current_model_mean": 0.3750331750375612
+        },
+        "full_total": {
+          "status": "NO_VALID_PATH",
+          "snapshots": 0,
+          "rejected": 0,
+          "scale": "MODEL_DEPENDENT_IMPLIED_TOTAL",
+          "current_model_mean": 223.12090823810243
+        },
+        "joint_score_context": {
+          "injury_adjustment_status": "PENDING_OFFICIAL_INJURY",
+          "injury_cause_not_inferred_from_odds": true,
+          "probability_uplift_not_validated": true
+        }
+      },
+      "markets": {
+        "JINGCAI_WIN": {
+          "market": "JINGCAI_WIN",
+          "status": "DIRECTION_ISSUED",
+          "direction": "HOME_WIN",
+          "line": null,
+          "signed_home_handicap": null,
+          "model_minus_market": 1.5288,
+          "strength": "WEAK",
+          "source": "007_JINGCAI",
+          "source_id": null,
+          "captured_at_utc": "2026-12-22T04:00:24.152509+00:00",
+          "note": "冻结研究方向；不等于经历史验证的投注优势",
+          "source_url": "https://cp.titan007.com/buy/JingCaiBasket.aspx?TypeID=111&OddsType=2",
+          "model_direction_probability": 0.5418607984685957,
+          "raw_price_slots": {
+            "first": 1.44,
+            "second": 2.06,
+            "orientation": "HOME_AWAY"
+          },
+          "review_moneyline": {
+            "version": "team-margin-residual-v1",
+            "home_games": 18,
+            "away_games": 17,
+            "delta_points": 1.1537752024623011,
+            "moneyline_margin": 1.5288083774998642,
+            "base_home_probability": 0.510286681708412
+          },
+          "market_consensus": {
+            "status": "NO_VERIFIED_QUOTES",
+            "proxy_type": "SPREAD_FAVORITE_ONLY",
+            "direct_moneyline_company_count": 0,
+            "moneyline_consensus_probability": null,
+            "probability_fusion": "DISABLED_NO_DIRECT_H2H_CONSENSUS"
+          },
+          "dynamic_market_path": {
+            "status": "NO_VALID_PATH",
+            "snapshots": 0,
+            "rejected": 0,
+            "scale": "MODEL_DEPENDENT_IMPLIED_HOME_MARGIN",
+            "current_model_mean": 0.3750331750375612
+          },
+          "injury_gate": "PROVISIONAL_INJURY_UNVERIFIED",
+          "is_final_recommendation": false
+        },
+        "JINGCAI_HANDICAP": {
+          "market": "JINGCAI_HANDICAP",
+          "status": "DIRECTION_ISSUED",
+          "direction": "AWAY_COVER",
+          "line": -3.5,
+          "signed_home_handicap": -3.5,
+          "model_minus_market": -3.125,
+          "strength": "RESEARCH",
+          "source": "007_JINGCAI",
+          "source_id": null,
+          "captured_at_utc": "2026-12-22T04:00:24.243676+00:00",
+          "note": "冻结研究方向；不等于经历史验证的投注优势",
+          "source_url": "https://cp.titan007.com/buy/JingCaiBasket.aspx?TypeID=112&OddsType=2",
+          "model_direction_probability": 0.5850682295811926,
+          "raw_price_slots": {
+            "first": 1.7,
+            "second": 1.7,
+            "orientation": "HOME_AWAY"
+          },
+          "market_consensus": {
+            "status": "NO_VERIFIED_QUOTES",
+            "company_count": 0,
+            "effective_company_count": 0,
+            "effective_company_ids": [],
+            "consensus_line": null,
+            "consensus_statistical_median": null,
+            "main_line_company_count": 0,
+            "main_line_company_ids": [],
+            "consensus_line_range": null,
+            "consensus_line_iqr": null,
+            "outlier_company_ids": [],
+            "crown_id3_line": null,
+            "probability_fusion": "DISABLED_PENDING_CHRONOLOGICAL_OOS_VALIDATION",
+            "raw_price_orientation": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+            "consensus_latest_source_capture_utc": null,
+            "same_line_price_consensus": {
+              "status": "NO_MAIN_LINE",
+              "reference_line": null,
+              "company_count": 0,
+              "company_ids": [],
+              "first_side_probability": null,
+              "second_side_probability": null,
+              "first_side_probability_iqr": null,
+              "first_side_probability_range": null,
+              "first_side_direction": "HOME_COVER",
+              "second_side_direction": "AWAY_COVER",
+              "orientation_status": "USER_CONFIRMED",
+              "orientation_policy": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+              "aggregation": "EQUAL_WEIGHT_MEDIAN_NO_VIG_ACTUAL_MAIN_LINE_ONLY"
+            },
+            "market_price_consensus_status": "NO_MAIN_LINE",
+            "same_line_company_count": 0,
+            "same_line_company_ids": [],
+            "price_reference_line": null,
+            "market_price_first_side_probability": null,
+            "market_price_second_side_probability": null,
+            "market_price_first_side_direction": "HOME_COVER",
+            "market_price_second_side_direction": "AWAY_COVER",
+            "market_price_probability_iqr": null,
+            "market_price_capture_skew_seconds": null,
+            "market_price_latest_source_capture_utc": null,
+            "model_probability_at_consensus_line": null
+          },
+          "dynamic_market_path": {
+            "status": "NO_VALID_PATH",
+            "snapshots": 0,
+            "rejected": 0,
+            "scale": "MODEL_DEPENDENT_IMPLIED_HOME_MARGIN",
+            "current_model_mean": 0.3750331750375612
+          },
+          "injury_gate": "PROVISIONAL_INJURY_UNVERIFIED",
+          "is_final_recommendation": false
+        },
+        "JINGCAI_TOTAL": {
+          "market": "JINGCAI_TOTAL",
+          "status": "DIRECTION_ISSUED",
+          "direction": "OVER",
+          "line": 219.5,
+          "signed_home_handicap": null,
+          "model_minus_market": 3.6209,
+          "strength": "RESEARCH",
+          "source": "007_JINGCAI",
+          "source_id": null,
+          "captured_at_utc": "2026-12-22T04:00:24.257832+00:00",
+          "note": "冻结研究方向；不等于经历史验证的投注优势",
+          "source_url": "https://cp.titan007.com/buy/JingCaiBasket.aspx?TypeID=114&OddsType=2",
+          "model_direction_probability": 0.5794872752897613,
+          "raw_price_slots": {
+            "first": 1.66,
+            "second": 1.74,
+            "orientation": "OVER_UNDER"
+          },
+          "market_consensus": {
+            "status": "NO_VERIFIED_QUOTES",
+            "company_count": 0,
+            "effective_company_count": 0,
+            "effective_company_ids": [],
+            "consensus_line": null,
+            "consensus_statistical_median": null,
+            "main_line_company_count": 0,
+            "main_line_company_ids": [],
+            "consensus_line_range": null,
+            "consensus_line_iqr": null,
+            "outlier_company_ids": [],
+            "crown_id3_line": null,
+            "probability_fusion": "DISABLED_PENDING_CHRONOLOGICAL_OOS_VALIDATION",
+            "raw_price_orientation": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+            "consensus_latest_source_capture_utc": null,
+            "same_line_price_consensus": {
+              "status": "NO_MAIN_LINE",
+              "reference_line": null,
+              "company_count": 0,
+              "company_ids": [],
+              "first_side_probability": null,
+              "second_side_probability": null,
+              "first_side_probability_iqr": null,
+              "first_side_probability_range": null,
+              "first_side_direction": "OVER",
+              "second_side_direction": "UNDER",
+              "orientation_status": "USER_CONFIRMED",
+              "orientation_policy": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+              "aggregation": "EQUAL_WEIGHT_MEDIAN_NO_VIG_ACTUAL_MAIN_LINE_ONLY"
+            },
+            "market_price_consensus_status": "NO_MAIN_LINE",
+            "same_line_company_count": 0,
+            "same_line_company_ids": [],
+            "price_reference_line": null,
+            "market_price_first_side_probability": null,
+            "market_price_second_side_probability": null,
+            "market_price_first_side_direction": "OVER",
+            "market_price_second_side_direction": "UNDER",
+            "market_price_probability_iqr": null,
+            "market_price_capture_skew_seconds": null,
+            "market_price_latest_source_capture_utc": null,
+            "model_probability_at_consensus_line": null
+          },
+          "dynamic_market_path": {
+            "status": "NO_VALID_PATH",
+            "snapshots": 0,
+            "rejected": 0,
+            "scale": "MODEL_DEPENDENT_IMPLIED_TOTAL",
+            "current_model_mean": 223.12090823810243
+          },
+          "injury_gate": "PROVISIONAL_INJURY_UNVERIFIED",
+          "is_final_recommendation": false
+        },
+        "CROWN_HANDICAP": {
+          "market": "CROWN_HANDICAP",
+          "status": "CROWN_ID3_QUOTE_MISSING",
+          "direction": null,
+          "line": null,
+          "source": "007_CROWN_ID3",
+          "source_id": "3",
+          "captured_at_utc": null,
+          "market_consensus": {
+            "status": "NO_VERIFIED_QUOTES",
+            "company_count": 0,
+            "effective_company_count": 0,
+            "effective_company_ids": [],
+            "consensus_line": null,
+            "consensus_statistical_median": null,
+            "main_line_company_count": 0,
+            "main_line_company_ids": [],
+            "consensus_line_range": null,
+            "consensus_line_iqr": null,
+            "outlier_company_ids": [],
+            "crown_id3_line": null,
+            "probability_fusion": "DISABLED_PENDING_CHRONOLOGICAL_OOS_VALIDATION",
+            "raw_price_orientation": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+            "consensus_latest_source_capture_utc": null,
+            "same_line_price_consensus": {
+              "status": "NO_MAIN_LINE",
+              "reference_line": null,
+              "company_count": 0,
+              "company_ids": [],
+              "first_side_probability": null,
+              "second_side_probability": null,
+              "first_side_probability_iqr": null,
+              "first_side_probability_range": null,
+              "first_side_direction": "HOME_COVER",
+              "second_side_direction": "AWAY_COVER",
+              "orientation_status": "USER_CONFIRMED",
+              "orientation_policy": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+              "aggregation": "EQUAL_WEIGHT_MEDIAN_NO_VIG_ACTUAL_MAIN_LINE_ONLY"
+            },
+            "market_price_consensus_status": "NO_MAIN_LINE",
+            "same_line_company_count": 0,
+            "same_line_company_ids": [],
+            "price_reference_line": null,
+            "market_price_first_side_probability": null,
+            "market_price_second_side_probability": null,
+            "market_price_first_side_direction": "HOME_COVER",
+            "market_price_second_side_direction": "AWAY_COVER",
+            "market_price_probability_iqr": null,
+            "market_price_capture_skew_seconds": null,
+            "market_price_latest_source_capture_utc": null,
+            "model_probability_at_consensus_line": null
+          },
+          "dynamic_market_path": {
+            "status": "NO_VALID_PATH",
+            "snapshots": 0,
+            "rejected": 0,
+            "scale": "MODEL_DEPENDENT_IMPLIED_HOME_MARGIN",
+            "current_model_mean": 0.3750331750375612
+          },
+          "injury_gate": "PROVISIONAL_INJURY_UNVERIFIED",
+          "is_final_recommendation": false
+        },
+        "CROWN_TOTAL": {
+          "market": "CROWN_TOTAL",
+          "status": "CROWN_ID3_QUOTE_MISSING",
+          "direction": null,
+          "line": null,
+          "source": "007_CROWN_ID3",
+          "source_id": "3",
+          "captured_at_utc": null,
+          "market_consensus": {
+            "status": "NO_VERIFIED_QUOTES",
+            "company_count": 0,
+            "effective_company_count": 0,
+            "effective_company_ids": [],
+            "consensus_line": null,
+            "consensus_statistical_median": null,
+            "main_line_company_count": 0,
+            "main_line_company_ids": [],
+            "consensus_line_range": null,
+            "consensus_line_iqr": null,
+            "outlier_company_ids": [],
+            "crown_id3_line": null,
+            "probability_fusion": "DISABLED_PENDING_CHRONOLOGICAL_OOS_VALIDATION",
+            "raw_price_orientation": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+            "consensus_latest_source_capture_utc": null,
+            "same_line_price_consensus": {
+              "status": "NO_MAIN_LINE",
+              "reference_line": null,
+              "company_count": 0,
+              "company_ids": [],
+              "first_side_probability": null,
+              "second_side_probability": null,
+              "first_side_probability_iqr": null,
+              "first_side_probability_range": null,
+              "first_side_direction": "OVER",
+              "second_side_direction": "UNDER",
+              "orientation_status": "USER_CONFIRMED",
+              "orientation_policy": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+              "aggregation": "EQUAL_WEIGHT_MEDIAN_NO_VIG_ACTUAL_MAIN_LINE_ONLY"
+            },
+            "market_price_consensus_status": "NO_MAIN_LINE",
+            "same_line_company_count": 0,
+            "same_line_company_ids": [],
+            "price_reference_line": null,
+            "market_price_first_side_probability": null,
+            "market_price_second_side_probability": null,
+            "market_price_first_side_direction": "OVER",
+            "market_price_second_side_direction": "UNDER",
+            "market_price_probability_iqr": null,
+            "market_price_capture_skew_seconds": null,
+            "market_price_latest_source_capture_utc": null,
+            "model_probability_at_consensus_line": null
+          },
+          "dynamic_market_path": {
+            "status": "NO_VALID_PATH",
+            "snapshots": 0,
+            "rejected": 0,
+            "scale": "MODEL_DEPENDENT_IMPLIED_TOTAL",
+            "current_model_mean": 223.12090823810243
+          },
+          "injury_gate": "PROVISIONAL_INJURY_UNVERIFIED",
+          "is_final_recommendation": false
+        }
+      },
+      "injury_review": {
+        "quality": "UNKNOWN_OR_UNSUBMITTED",
+        "home": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "away": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "official_source_verified": false,
+        "source_captured_at_utc": null,
+        "model_probability_adjusted": false,
+        "probability_adjustment_status": "PENDING_OFFICIAL_INJURY",
+        "status": "PENDING_OFFICIAL_INJURY"
+      },
+      "final_signal_status": "PROVISIONAL_INJURY_UNVERIFIED"
+    },
+    {
+      "game_id": "729046",
+      "nba_game_id": "401910171",
+      "jingcai_number": "周二308",
+      "jingcai_number_status": "VERIFIED",
+      "home_team": "金州勇士",
+      "away_team": "达拉斯独行侠",
+      "tipoff_beijing": "2026-12-23T11:30+08:00",
+      "model_margin_home_minus_away": -3.0171744036526578,
+      "model_total": 228.50930783697115,
+      "model_input_evidence": {
+        "margin_sigma": 14.543077473418903,
+        "total_sigma": 18.05201162328464,
+        "data_quality": {
+          "home_recent_games": 5,
+          "away_recent_games": 5,
+          "h2h_games": 5,
+          "max_feature_source_date": "2026-12-20",
+          "quality": "PASS"
+        },
+        "pregame_context": {
+          "fatigue": {
+            "home_rest_days": 2,
+            "away_rest_days": 3,
+            "home_b2b": false,
+            "away_b2b": false,
+            "both_b2b": false,
+            "home_games_previous_4d": 1,
+            "away_games_previous_4d": 1,
+            "minutes_and_travel_adjusted": false
+          },
+          "h2h_recency": {
+            "observed_games": 5,
+            "effective_games": 2.841,
+            "half_life_days": 365.0,
+            "adjusted_margin": -1.21,
+            "adjusted_total_offset": 3.536,
+            "roster_similarity_verified": false
+          },
+          "candidate_features": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            1.0,
+            2.0,
+            3.0,
+            2.84134145386076,
+            -1.210492114831957,
+            3.5362616799630526
+          ],
+          "feature_names": [
+            "home_b2b",
+            "away_b2b",
+            "both_b2b",
+            "home_games_previous_4d",
+            "away_games_previous_4d",
+            "home_rest_days",
+            "away_rest_days",
+            "h2h_effective_games",
+            "h2h_recent_margin",
+            "h2h_recent_total_offset"
+          ],
+          "used_in_production_probability": false,
+          "validation": "PENDING_CHRONOLOGICAL_BACKTEST"
+        },
+        "injury_context": {
+          "game_id": "729046",
+          "matchup_key": "DAL@GSW",
+          "source_report_et_date": null,
+          "source_captured_at_utc": null,
+          "home": {
+            "report_state": "NOT_LISTED",
+            "players": [],
+            "status_counts": {}
+          },
+          "away": {
+            "report_state": "NOT_LISTED",
+            "players": [],
+            "status_counts": {}
+          },
+          "source_date_matches_tip": false,
+          "capture_before_tip_verified": false,
+          "parsed_player_ambiguity": false,
+          "quality": "UNKNOWN_OR_UNSUBMITTED",
+          "player_adjustment": "DISABLED_NOT_BACKTESTED",
+          "independent_model_probability_adjusted": false
+        },
+        "injury_adjustment": {
+          "status": "PENDING_OFFICIAL_INJURY",
+          "adjusted": false,
+          "validation": "NOT_VERIFIED",
+          "players": [],
+          "margin_delta": 0.0,
+          "total_delta": 0.0
+        }
+      },
+      "dynamic_market_analysis": {
+        "full_spread": {
+          "status": "NO_VALID_PATH",
+          "snapshots": 0,
+          "rejected": 0,
+          "scale": "MODEL_DEPENDENT_IMPLIED_HOME_MARGIN",
+          "current_model_mean": -3.0171744036526578
+        },
+        "full_total": {
+          "status": "NO_VALID_PATH",
+          "snapshots": 0,
+          "rejected": 0,
+          "scale": "MODEL_DEPENDENT_IMPLIED_TOTAL",
+          "current_model_mean": 228.50930783697115
+        },
+        "joint_score_context": {
+          "injury_adjustment_status": "PENDING_OFFICIAL_INJURY",
+          "injury_cause_not_inferred_from_odds": true,
+          "probability_uplift_not_validated": true
+        }
+      },
+      "markets": {
+        "JINGCAI_WIN": {
+          "market": "JINGCAI_WIN",
+          "status": "DIRECTION_ISSUED",
+          "direction": "AWAY_WIN",
+          "line": null,
+          "signed_home_handicap": null,
+          "model_minus_market": -5.7287,
+          "strength": "RESEARCH",
+          "source": "007_JINGCAI",
+          "source_id": null,
+          "captured_at_utc": "2026-12-22T04:00:24.152509+00:00",
+          "note": "冻结研究方向；不等于经历史验证的投注优势",
+          "source_url": "https://cp.titan007.com/buy/JingCaiBasket.aspx?TypeID=111&OddsType=2",
+          "model_direction_probability": 0.653177811121753,
+          "raw_price_slots": {
+            "first": 1.55,
+            "second": 1.87,
+            "orientation": "HOME_AWAY"
+          },
+          "review_moneyline": {
+            "version": "team-margin-residual-v1",
+            "home_games": 17,
+            "away_games": 16,
+            "delta_points": -2.7115504905905783,
+            "moneyline_margin": -5.728724894243236,
+            "base_home_probability": 0.41782350063264406
+          },
+          "market_consensus": {
+            "status": "NO_VERIFIED_QUOTES",
+            "proxy_type": "SPREAD_FAVORITE_ONLY",
+            "direct_moneyline_company_count": 0,
+            "moneyline_consensus_probability": null,
+            "probability_fusion": "DISABLED_NO_DIRECT_H2H_CONSENSUS"
+          },
+          "dynamic_market_path": {
+            "status": "NO_VALID_PATH",
+            "snapshots": 0,
+            "rejected": 0,
+            "scale": "MODEL_DEPENDENT_IMPLIED_HOME_MARGIN",
+            "current_model_mean": -3.0171744036526578
+          },
+          "injury_gate": "PROVISIONAL_INJURY_UNVERIFIED",
+          "is_final_recommendation": false
+        },
+        "JINGCAI_HANDICAP": {
+          "market": "JINGCAI_HANDICAP",
+          "status": "DIRECTION_ISSUED",
+          "direction": "AWAY_COVER",
+          "line": -1.5,
+          "signed_home_handicap": -1.5,
+          "model_minus_market": -4.5172,
+          "strength": "RESEARCH",
+          "source": "007_JINGCAI",
+          "source_id": null,
+          "captured_at_utc": "2026-12-22T04:00:24.243676+00:00",
+          "note": "冻结研究方向；不等于经历史验证的投注优势",
+          "source_url": "https://cp.titan007.com/buy/JingCaiBasket.aspx?TypeID=112&OddsType=2",
+          "model_direction_probability": 0.6219501076865747,
+          "raw_price_slots": {
+            "first": 1.65,
+            "second": 1.75,
+            "orientation": "HOME_AWAY"
+          },
+          "market_consensus": {
+            "status": "NO_VERIFIED_QUOTES",
+            "company_count": 0,
+            "effective_company_count": 0,
+            "effective_company_ids": [],
+            "consensus_line": null,
+            "consensus_statistical_median": null,
+            "main_line_company_count": 0,
+            "main_line_company_ids": [],
+            "consensus_line_range": null,
+            "consensus_line_iqr": null,
+            "outlier_company_ids": [],
+            "crown_id3_line": null,
+            "probability_fusion": "DISABLED_PENDING_CHRONOLOGICAL_OOS_VALIDATION",
+            "raw_price_orientation": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+            "consensus_latest_source_capture_utc": null,
+            "same_line_price_consensus": {
+              "status": "NO_MAIN_LINE",
+              "reference_line": null,
+              "company_count": 0,
+              "company_ids": [],
+              "first_side_probability": null,
+              "second_side_probability": null,
+              "first_side_probability_iqr": null,
+              "first_side_probability_range": null,
+              "first_side_direction": "HOME_COVER",
+              "second_side_direction": "AWAY_COVER",
+              "orientation_status": "USER_CONFIRMED",
+              "orientation_policy": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+              "aggregation": "EQUAL_WEIGHT_MEDIAN_NO_VIG_ACTUAL_MAIN_LINE_ONLY"
+            },
+            "market_price_consensus_status": "NO_MAIN_LINE",
+            "same_line_company_count": 0,
+            "same_line_company_ids": [],
+            "price_reference_line": null,
+            "market_price_first_side_probability": null,
+            "market_price_second_side_probability": null,
+            "market_price_first_side_direction": "HOME_COVER",
+            "market_price_second_side_direction": "AWAY_COVER",
+            "market_price_probability_iqr": null,
+            "market_price_capture_skew_seconds": null,
+            "market_price_latest_source_capture_utc": null,
+            "model_probability_at_consensus_line": null
+          },
+          "dynamic_market_path": {
+            "status": "NO_VALID_PATH",
+            "snapshots": 0,
+            "rejected": 0,
+            "scale": "MODEL_DEPENDENT_IMPLIED_HOME_MARGIN",
+            "current_model_mean": -3.0171744036526578
+          },
+          "injury_gate": "PROVISIONAL_INJURY_UNVERIFIED",
+          "is_final_recommendation": false
+        },
+        "JINGCAI_TOTAL": {
+          "market": "JINGCAI_TOTAL",
+          "status": "DIRECTION_ISSUED",
+          "direction": "OVER",
+          "line": 228.5,
+          "signed_home_handicap": null,
+          "model_minus_market": 0.0093,
+          "strength": "WEAK",
+          "source": "007_JINGCAI",
+          "source_id": null,
+          "captured_at_utc": "2026-12-22T04:00:24.257832+00:00",
+          "note": "冻结研究方向；不等于经历史验证的投注优势",
+          "source_url": "https://cp.titan007.com/buy/JingCaiBasket.aspx?TypeID=114&OddsType=2",
+          "model_direction_probability": 0.500205699487671,
+          "raw_price_slots": {
+            "first": 1.66,
+            "second": 1.74,
+            "orientation": "OVER_UNDER"
+          },
+          "market_consensus": {
+            "status": "NO_VERIFIED_QUOTES",
+            "company_count": 0,
+            "effective_company_count": 0,
+            "effective_company_ids": [],
+            "consensus_line": null,
+            "consensus_statistical_median": null,
+            "main_line_company_count": 0,
+            "main_line_company_ids": [],
+            "consensus_line_range": null,
+            "consensus_line_iqr": null,
+            "outlier_company_ids": [],
+            "crown_id3_line": null,
+            "probability_fusion": "DISABLED_PENDING_CHRONOLOGICAL_OOS_VALIDATION",
+            "raw_price_orientation": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+            "consensus_latest_source_capture_utc": null,
+            "same_line_price_consensus": {
+              "status": "NO_MAIN_LINE",
+              "reference_line": null,
+              "company_count": 0,
+              "company_ids": [],
+              "first_side_probability": null,
+              "second_side_probability": null,
+              "first_side_probability_iqr": null,
+              "first_side_probability_range": null,
+              "first_side_direction": "OVER",
+              "second_side_direction": "UNDER",
+              "orientation_status": "USER_CONFIRMED",
+              "orientation_policy": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+              "aggregation": "EQUAL_WEIGHT_MEDIAN_NO_VIG_ACTUAL_MAIN_LINE_ONLY"
+            },
+            "market_price_consensus_status": "NO_MAIN_LINE",
+            "same_line_company_count": 0,
+            "same_line_company_ids": [],
+            "price_reference_line": null,
+            "market_price_first_side_probability": null,
+            "market_price_second_side_probability": null,
+            "market_price_first_side_direction": "OVER",
+            "market_price_second_side_direction": "UNDER",
+            "market_price_probability_iqr": null,
+            "market_price_capture_skew_seconds": null,
+            "market_price_latest_source_capture_utc": null,
+            "model_probability_at_consensus_line": null
+          },
+          "dynamic_market_path": {
+            "status": "NO_VALID_PATH",
+            "snapshots": 0,
+            "rejected": 0,
+            "scale": "MODEL_DEPENDENT_IMPLIED_TOTAL",
+            "current_model_mean": 228.50930783697115
+          },
+          "injury_gate": "PROVISIONAL_INJURY_UNVERIFIED",
+          "is_final_recommendation": false
+        },
+        "CROWN_HANDICAP": {
+          "market": "CROWN_HANDICAP",
+          "status": "CROWN_ID3_QUOTE_MISSING",
+          "direction": null,
+          "line": null,
+          "source": "007_CROWN_ID3",
+          "source_id": "3",
+          "captured_at_utc": null,
+          "market_consensus": {
+            "status": "NO_VERIFIED_QUOTES",
+            "company_count": 0,
+            "effective_company_count": 0,
+            "effective_company_ids": [],
+            "consensus_line": null,
+            "consensus_statistical_median": null,
+            "main_line_company_count": 0,
+            "main_line_company_ids": [],
+            "consensus_line_range": null,
+            "consensus_line_iqr": null,
+            "outlier_company_ids": [],
+            "crown_id3_line": null,
+            "probability_fusion": "DISABLED_PENDING_CHRONOLOGICAL_OOS_VALIDATION",
+            "raw_price_orientation": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+            "consensus_latest_source_capture_utc": null,
+            "same_line_price_consensus": {
+              "status": "NO_MAIN_LINE",
+              "reference_line": null,
+              "company_count": 0,
+              "company_ids": [],
+              "first_side_probability": null,
+              "second_side_probability": null,
+              "first_side_probability_iqr": null,
+              "first_side_probability_range": null,
+              "first_side_direction": "HOME_COVER",
+              "second_side_direction": "AWAY_COVER",
+              "orientation_status": "USER_CONFIRMED",
+              "orientation_policy": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+              "aggregation": "EQUAL_WEIGHT_MEDIAN_NO_VIG_ACTUAL_MAIN_LINE_ONLY"
+            },
+            "market_price_consensus_status": "NO_MAIN_LINE",
+            "same_line_company_count": 0,
+            "same_line_company_ids": [],
+            "price_reference_line": null,
+            "market_price_first_side_probability": null,
+            "market_price_second_side_probability": null,
+            "market_price_first_side_direction": "HOME_COVER",
+            "market_price_second_side_direction": "AWAY_COVER",
+            "market_price_probability_iqr": null,
+            "market_price_capture_skew_seconds": null,
+            "market_price_latest_source_capture_utc": null,
+            "model_probability_at_consensus_line": null
+          },
+          "dynamic_market_path": {
+            "status": "NO_VALID_PATH",
+            "snapshots": 0,
+            "rejected": 0,
+            "scale": "MODEL_DEPENDENT_IMPLIED_HOME_MARGIN",
+            "current_model_mean": -3.0171744036526578
+          },
+          "injury_gate": "PROVISIONAL_INJURY_UNVERIFIED",
+          "is_final_recommendation": false
+        },
+        "CROWN_TOTAL": {
+          "market": "CROWN_TOTAL",
+          "status": "CROWN_ID3_QUOTE_MISSING",
+          "direction": null,
+          "line": null,
+          "source": "007_CROWN_ID3",
+          "source_id": "3",
+          "captured_at_utc": null,
+          "market_consensus": {
+            "status": "NO_VERIFIED_QUOTES",
+            "company_count": 0,
+            "effective_company_count": 0,
+            "effective_company_ids": [],
+            "consensus_line": null,
+            "consensus_statistical_median": null,
+            "main_line_company_count": 0,
+            "main_line_company_ids": [],
+            "consensus_line_range": null,
+            "consensus_line_iqr": null,
+            "outlier_company_ids": [],
+            "crown_id3_line": null,
+            "probability_fusion": "DISABLED_PENDING_CHRONOLOGICAL_OOS_VALIDATION",
+            "raw_price_orientation": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+            "consensus_latest_source_capture_utc": null,
+            "same_line_price_consensus": {
+              "status": "NO_MAIN_LINE",
+              "reference_line": null,
+              "company_count": 0,
+              "company_ids": [],
+              "first_side_probability": null,
+              "second_side_probability": null,
+              "first_side_probability_iqr": null,
+              "first_side_probability_range": null,
+              "first_side_direction": "OVER",
+              "second_side_direction": "UNDER",
+              "orientation_status": "USER_CONFIRMED",
+              "orientation_policy": "USER_CONFIRMED_007_HOME_LEFT_OVER_LEFT",
+              "aggregation": "EQUAL_WEIGHT_MEDIAN_NO_VIG_ACTUAL_MAIN_LINE_ONLY"
+            },
+            "market_price_consensus_status": "NO_MAIN_LINE",
+            "same_line_company_count": 0,
+            "same_line_company_ids": [],
+            "price_reference_line": null,
+            "market_price_first_side_probability": null,
+            "market_price_second_side_probability": null,
+            "market_price_first_side_direction": "OVER",
+            "market_price_second_side_direction": "UNDER",
+            "market_price_probability_iqr": null,
+            "market_price_capture_skew_seconds": null,
+            "market_price_latest_source_capture_utc": null,
+            "model_probability_at_consensus_line": null
+          },
+          "dynamic_market_path": {
+            "status": "NO_VALID_PATH",
+            "snapshots": 0,
+            "rejected": 0,
+            "scale": "MODEL_DEPENDENT_IMPLIED_TOTAL",
+            "current_model_mean": 228.50930783697115
+          },
+          "injury_gate": "PROVISIONAL_INJURY_UNVERIFIED",
+          "is_final_recommendation": false
+        }
+      },
+      "injury_review": {
+        "quality": "UNKNOWN_OR_UNSUBMITTED",
+        "home": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "away": {
+          "report_state": "NOT_LISTED",
+          "players": [],
+          "status_counts": {}
+        },
+        "official_source_verified": false,
+        "source_captured_at_utc": null,
+        "model_probability_adjusted": false,
+        "probability_adjustment_status": "PENDING_OFFICIAL_INJURY",
+        "status": "PENDING_OFFICIAL_INJURY"
+      },
+      "final_signal_status": "PROVISIONAL_INJURY_UNVERIFIED"
+    }
+  ],
+  "game_count": 3,
+  "market_keys": [
+    "JINGCAI_WIN",
+    "JINGCAI_HANDICAP",
+    "JINGCAI_TOTAL",
+    "CROWN_HANDICAP",
+    "CROWN_TOTAL"
+  ],
+  "ready_counts": {
+    "JINGCAI_WIN": 3,
+    "JINGCAI_HANDICAP": 3,
+    "JINGCAI_TOTAL": 3,
+    "CROWN_HANDICAP": 0,
+    "CROWN_TOTAL": 0
+  },
+  "priority_weights": {
+    "jingcai": 0.7,
+    "crown": 0.3
+  },
+  "priority_note": "Workflow and display attention only; never blend market probabilities",
+  "primary_market_keys": [
+    "JINGCAI_WIN",
+    "JINGCAI_HANDICAP",
+    "JINGCAI_TOTAL"
+  ],
+  "jingcai_three_ready_games": 3,
+  "not_betting_advice": true,
+  "injury_gate_version": "official-injury-precondition-v1",
+  "final_signal_games": 0
+}
